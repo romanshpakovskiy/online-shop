@@ -19,3 +19,7 @@ logs/
 # Caches
 __pycache__/
 .cache/
+
+# Node / Vite (интерфейс, задача T-04)
+node_modules/
+dist/

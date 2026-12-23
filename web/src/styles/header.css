@@ -1,0 +1,48 @@
+/* Шапка — перенесено из design/mockups/variant-4.html (классы .top, .logo, nav, .bpill, .ava).
+   Мобильная версия — как в мокапе (.ptop): знак и аватар, навигация и плашка баланса скрыты. */
+
+.top { height: 64px; display: flex; align-items: center; gap: 28px; padding: 0 40px; }
+.logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; text-decoration: none; }
+.logo i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--acc); color: #fff; font-style: normal; }
+.top nav { display: flex; gap: 24px; color: var(--muted); font-weight: 500; }
+.top nav a { text-decoration: none; }
+.top nav a.on { color: var(--ink); font-weight: 600; }
+.bpill {
+  display: flex; align-items: center; gap: 10px;
+  margin-left: auto; padding: 5px 6px 5px 16px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: #fff; font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.bpill span { color: var(--muted); font-weight: 400; }
+.bpill b { padding-right: 4px; }
+.bpill em { padding: 4px 12px; border-radius: 999px; background: var(--acc-soft); color: var(--acc); font-style: normal; font-size: 13px; }
+.ava { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--soft); color: var(--acc); font-size: 13px; font-weight: 700; }
+button.ava { border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; }
+
+/* Переключатель покупателя — выпадающая панель у аватара */
+.userbox { position: relative; }
+.menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 20;
+  min-width: 240px; padding: 6px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: #fff; box-shadow: 0 16px 40px -24px rgba(15, 39, 38, 0.35);
+}
+.menu-title { display: block; padding: 8px 12px 4px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.menu .note { display: block; padding: 10px 12px; color: var(--muted); font-size: 14px; }
+.menu ul { display: grid; gap: 2px; padding: 0 4px 4px; }
+.menu li button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 0; border-radius: 10px;
+  background: none; font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.menu li button:hover { background: var(--soft); }
+.menu li button.on { background: var(--acc-soft); color: var(--acc); }
+.menu li button .ava { width: 28px; height: 28px; font-size: 11px; flex: none; }
+.menu .btn { height: 38px; width: auto; align-self: stretch; margin: 6px 4px 4px; font-size: 14px; }
+
+@media (max-width: 720px) {
+  .top { height: 56px; gap: 10px; padding: 0 16px; }
+  .top nav, .bpill { display: none; }
+  .userbox { margin-left: auto; }
+  .menu { min-width: 220px; }
+}
