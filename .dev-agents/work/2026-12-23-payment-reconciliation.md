@@ -1,0 +1,789 @@
+# Сверка платежей в реальном времени — архитектура и план
+
+Статус: план утверждён пользователем 24.12.2026; документы не закоммичены; следующий этап — реализация · Дата: 2026-12-23
+Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
+Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
+
+## Задача
+
+Пользователь выполняет тестовое задание «Сверка платежей в реальном времени»: покупатель пополняет
+внутренний баланс магазина, платёжный оператор сообщает о пополнениях вебхуками (они могут
+задержаться, потеряться или прийти во время перезапуска сервиса), магазин восстанавливает пропущенные
+операции по данным оператора, оплачивает заказы с баланса и показывает историю операций.
+
+Запрос словами пользователя (2026-12-23):
+
+> зафиксируй вариант 4, но не коммить мокап, проработай архитектуру с учетом того, что нагрузка может
+> быть со всплесками, зафиксируй схему архитектуры, по технологическому стеку — react,
+> kotlin+spring boot+postgresql, отдельный мок платёжного оператора (Kotlin + Spring Boot), разбей на
+> задачи
+
+Что нужно получить: утверждённый интерфейс (вариант 4), архитектуру с учётом всплесков нагрузки, схему
+архитектуры в репозитории, разбивку на задачи. Мокапы в репозиторий не коммитятся.
+
+## Итог
+
+Выбран интерфейс — вариант 4 «Платёжный тикет»; мокапы в репозиторий не коммитятся. Составлены
+критерии (`docs/SPEC.md`), схема архитектуры с учётом всплесков нагрузки (`docs/architecture.md`),
+шесть решений (`docs/adr/0001…0006`, индекс — `docs/DECISIONS.md`) и план из 12 задач (`docs/PLAN.md`):
+сумма 18 часов, критический путь около 10 часов. План прошёл критику: 11 замечаний принято, сверх них
+сделано 8 правок ведущего.
+
+Построены только документы. Кода нет, команды проверки нет.
+
+Чем проверено:
+    чтение документов; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
+    диаграммы Mermaid проверены разбором в браузере — результат ниже, в разделе «Проверка диаграмм».
+    Кода нет — `make check` появится в задаче T-01.
+
+Открыто:
+- документы не закоммичены: ответа на предложение о коммите нет, рабочее дерево не тронуто;
+- следующий этап — реализация по `docs/PLAN.md`;
+- экспорт сессии — файл, готовит пользователь.
+
+## Ход работы
+
+| Время | Этап | Итог |
+|---|---|---|
+| 21:24 | Инициализация репозитория | `online-shop`, приватный, первый коммит `00da16a` (README, .gitignore) |
+| 21:40–22:31 | Мокапы платёжной страницы | 4 варианта в `design/mockups/`, пользователь выбрал вариант 4; вариант 4 проверен в браузере |
+| 22:36 | Критерии | `docs/SPEC.md`, черновик `AGENTS.md` |
+| 22:40–22:52 | План — system-architect | попытка 1 заблокирована (нет инструментов чтения); попытка 2 — план получен, 13 задач, 15,75 ч |
+| 22:54–23:05 | Критика плана — critic | go с правками: 11 замечаний, все приняты; сверх них 8 правок ведущего |
+| 23:05–23:35 | Правки плана и документы | `docs/architecture.md`, `docs/adr/0001…0006`, `docs/DECISIONS.md`, `docs/PLAN.md`, правила в `AGENTS.md` |
+| 24.12 01:00 | Правка по замечанию пользователя | Название магазина убрано из документов и мокапов; корневой пакет `com.example.shop`; статусы — «утверждено» |
+| 24.12 01:00 | Утверждение — пользователь | Критерии, план и архитектура утверждены |
+
+## Мокапы — ведущий
+
+До критериев сделаны четыре варианта платёжной страницы на одних данных и одних экранах (пополнение,
+состояние платежа, история, оплата заказа с отказом, мобильная версия): 1 «Классический checkout»,
+2 «Кошелёк», 3 «Леджер», 4 «Платёжный тикет». Файлы лежат в `design/mockups/` (HTML, без внешних
+зависимостей) и по решению пользователя не коммитятся.
+
+Пользователь выбрал вариант 4 «Платёжный тикет»: пополнение как пошаговый процесс, состояние платежа —
+главный экран. Описание экранов перенесено в `docs/SPEC.md`, §5, чтобы репозиторий не зависел от
+мокапа. Мокап проверен замерами в браузере: содержимое каждого окна помещается без обрезки; на
+мобильном экране состояния исправлена вёрстка этапов.
+
+## Критерии — ведущий
+
+Критерии вынесены в `docs/SPEC.md`: AC-01…AC-13 (пополнение, сверка, оплата с баланса, история,
+интерфейс) и NFR-01…NFR-06 (всплески, перезапуск, инвариант баланса, запуск, наблюдаемость, имитация
+сбоев). Критерии переписаны из текста задания; обязательная проверка из задания — AC-10.
+
+Решения, принятые до планирования: D-1 стек, D-2 интерфейс (вариант 4), D-3 бюджет 8–16 часов.
+
+`AGENTS.md` создан как черновик: команда проверки, понятие «готово», расположение файлов, правила
+проекта. Технические правила дополняются после плана.
+
+Открыто: критерии и `AGENTS.md` ожидают подтверждения пользователя — запрошено вместе с утверждением
+плана, чтобы не останавливать работу дважды.
+
+Экспорт сессии: для ZCode нет команды экспорта (playbook 0.6.0); файл выгружает пользователь.
+
+## План — system-architect, попытка 1 (заблокирована)
+
+Профильный агент `dev-agents:system-architect` не смог прочитать файлы: в его сессии не оказалось
+инструментов чтения и оболочки, хотя его описание заявляет `read, web`. Он отказался составлять план
+по пересказам и вернул блокер. Отчёт сохранён как получен.
+
+Смена подхода: тот же запуск повторён через универсального агента с полным набором инструментов
+и тем же заданием. Причина — окружение, а не задание.
+
+<details>
+<summary>Отчёт архитектора (как получен)</summary>
+
+План в запрошенном виде не составлен: в этой сессии у меня нет ни shell, ни инструмента чтения файлов. Обязательные материалы не прочитаны, навык не загружен, поэтому критерии, пути файлов, версии и оценки я не выдумываю. Координатору о блокере уже сообщил.
+
+### Что блокирует и что нужно
+
+Не прочитаны:
+- `/Users/romanshpakovskiy/.zcode/workspace/408cc674-3a91-4942-a572-f56319d01f7c/AGENTS.md`
+- `/Users/romanshpakovskiy/.zcode/workspace/408cc674-3a91-4942-a572-f56319d01f7c/docs/SPEC.md`
+- `/Users/romanshpakovskiy/.zcode/workspace/408cc674-3a91-4942-a572-f56319d01f7c/design/mockups/variant-4.html`
+
+Не загружен навык `dev-agents:kotlin-backend`. Не проверены версии Spring Boot и Kotlin и поддержка JDK.
+
+Из задания известны только пересказы AC-09, AC-10, NFR-01, NFR-05 и NFR-06. Тексты остальных критериев, решения D-1…D-3, §5–§7 SPEC и правила «готово» из AGENTS.md неизвестны.
+
+Два способа разблокировать:
+1. Перезапустить архитектора с доступом только на чтение (shell и навыки).
+2. Прислать тексты трёх файлов и навыка сообщением — продолжу в этой сессии.
+
+### Ядро решения, не зависящее от текста SPEC
+
+Кандидаты ниже следуют из списка рисков в самом задании. Они не сверены с D-1…D-3 и могут быть отменены SPEC.
+
+| Решение | Кандидат | Почему держится без SPEC | Что может отменить |
+|---|---|---|---|
+| Переход состояния пополнения | Один условный `UPDATE topups ... WHERE id = ? AND status <> 'CREDITED'` в той же транзакции, что и проводка. Ноль изменённых строк означает, что платёж уже обработан другим воркером, сверкой или поздним вебхуком; баланс не трогаем. Уникальный индекс `ledger_entries (source_type, source_id)` — последняя линия защиты. | В PostgreSQL при `READ COMMITTED` второй `UPDATE` ждёт снятия блокировки строки и перепроверяет условие. Гонка «воркер против сверки» разрешается без дополнительных блокировок. | D-1…D-3, если предписывают другой способ (например, `SELECT ... FOR UPDATE`): меняется механизм, инвариант остаётся. |
+| Приём вебхука | Проверить подпись, сохранить уведомление (уникальный `event_id`), обработать, ответить 2xx. Сбой до ответа — оператор повторит доставку, повтор идемпотентен. Вызовы оператора вне транзакции. | Не нужен подметчик незавершённых записей. | Требование ко времени ответа на вебхук при пачке: тогда «сохранил — подтвердил» плюс отдельный обработчик. |
+| Оплата заказа | Уникальный ключ идемпотентности; повтор возвращает сохранённый результат. Списание одним `UPDATE accounts ... WHERE id = ? AND balance_minor >= ?`; ноль строк — отказ. | Тот же механизм перепроверки условия даёт ровно один успех из двух одновременных запросов. | Многошаговая оплата (резерв и списание) или участие оператора в оплате заказов. |
+| Сверка | Периодический опрос API операций мока от водяного знака с перекрытием окна; оператор — истина; зачисление через тот же условный `UPDATE`. Три случая: оператор провёл, магазин не зачислил; запись есть, статуса нет (точечный запрос); записи нет (восстановить по данным операции). | Повторное применение безопасно, поэтому перекрытие окна и строгая упорядоченность не нужны. | Форма API мока в SPEC и смысл ориентира «5 секунд». |
+| Доставка статуса | Polling с экспоненциальной паузой и `ETag`, читает только БД магазина. «Проверить сейчас» — тот же эндпоинт с лимитом частоты, оператора не вызывает. | Нагрузка ограничена числом клиентов и паузой, растёт линейно. | Если §5 или D-1…D-3 уже закрепили SSE или WebSocket. |
+
+### Verdict
+
+**Blocked.** Не выполнены обязательные шаги: чтение AGENTS.md, SPEC и мокапа, загрузка навыка, проверка версий. Без текстов критериев таблица покрытия «критерий → задачи → тесты» и оценки 8–16 часов были бы выдумкой.
+
+### Findings
+
+1. Покрытие не построить: неизвестны тексты AC-01…AC-13 и NFR-01…NFR-06, кроме пяти в пересказе.
+2. D-1…D-3 могут уже закреплять часть ключевых решений (доставка статуса, стратегия сверки), и кандидаты выше будут с ними конфликтовать.
+3. Объём мока оператора (терять, задерживать, дублировать, менять порядок, повторять с нарастающим интервалом, управление из тестов и демо) — вероятно, самая крупная статья бюджета. Без SPEC не видно, укладывается ли двусторонняя сверка.
+4. Версии не проверены: JDK для toolchain, его поддержка выбранной версией Spring Boot и Kotlin, а также расхождение JDK 23 у разработчика и JDK в образе Compose.
+5. Числовые ориентиры (5 секунд, 1000 вебхуков, 30 секунд) не подтверждены и не изменены: смысл каждого числа неизвестен.
+
+### Verified
+
+Ничего чтением файлов или документации. Единственный источник — текст задания: стек, вариант 4, бюджет 8–16 часов, состояние репозитория, список рисков.
+
+### Not verified
+
+- Содержимое всех трёх файлов и само существование файлов по указанным путям.
+- Существование и правила навыка `dev-agents:kotlin-backend`.
+- Совместимость версий Spring Boot, Kotlin и JDK.
+- Смысл и значения числовых ориентиров SPEC.
+- Экраны, состояния и тексты мокапа, на которые опирается фронтенд.
+
+</details>
+
+## План — system-architect (попытка 2)
+
+Запущен через универсального агента (см. попытку 1): прочитал `AGENTS.md`, `docs/SPEC.md`, мокап
+варианта 4, рабочий журнал, загрузил навык `dev-agents:kotlin-backend`, версии проверил поиском.
+План сохранён как получен.
+
+<details open>
+<summary>План архитектора (как получен)</summary>
+
+# План: «Сверка платежей в реальном времени» (вариант 4 «Платёжный тикет»)
+
+## 1. Обзор решения
+
+Монорепозиторий из четырёх запускаемых единиц: `shop-api` (Kotlin + Spring Boot 4.1), `operator-mock` (Kotlin + Spring Boot 4.1, своё хранилище), `web` (React 19 + Vite + TS), PostgreSQL 18 (один контейнер, две независимые БД: `shop` и `operator`). Весь межсервисный обмен — HTTP; очередей и кэшей нет.
+
+Ключевые компромиссы:
+
+| Компромисс | Выбор | Что покупаем / чем платим |
+|---|---|---|
+| Очередь вебхуков | Транзакционный inbox в Postgres (`webhook_events`, уникальный `event_id`) + воркер `FOR UPDATE SKIP LOCKED` | Переживает рестарт, дедуп бесплатный; платим коротким опросом (200 мс) вместо push-очереди |
+| Параллелизм баланса | Один условный `UPDATE ... WHERE balance_minor >= ?` + `RETURNING` в транзакции с проводкой | Атомарно и просто; платим сериализацией операций одного счёта блокировкой строки — для демо-нагрузки это ровно то, что нужно |
+| Сверка | Фоновый цикл от водяного знака по `updated_at` оператора с перекрытием окна 5 мин + точечная проверка по кнопке | Не теряет операции; платим повторным чтением небольшого окна |
+| Статус в UI | Polling раз в 1 с с `ETag`/`304` (пауза только в незавершённых статусах) + кнопка через серверный throttle | Устойчиво к всплескам и рестартам; платим постоянным лёгким трафиком вместо SSE/WebSocket |
+| Защита от двойного зачисления | Три линии: условный переход статуса `topups`, уникальный `event_id` в inbox, частичный уникальный индекс леджера по `topup_id` | Избыточность намеренная: гонка «воркер vs сверка» и «два воркера» безопасна в любой точке |
+
+Числовые ориентиры SPEC подтверждены расчётом (см. §6): 5 с — с запасом; 1000 вебхуков за 1–2 с — достижимо параллельным диспетчером мока; дрейн очереди 1000 событий — ожидаемо 2–5 с против целевых 30 с.
+
+## 2. Варианты по ключевым решениям
+
+### 2.1 Приём и обработка вебхуков
+
+| Вариант | Плюсы | Минусы |
+|---|---|---|
+| А. Синхронная обработка в HTTP-обработчике | Меньше кода | Медленный ACK при всплеске → ретраи оператора усугубляют; рестарт теряет принятые события (NFR-02) |
+| **Б. Inbox-таблица + воркер (выбран)** | Быстрый ACK (одна INSERT `ON CONFLICT DO NOTHING`), дедуп по уникальному `event_id`, рестарт безопасен, батч-дрейн ограничивает всплеск | Воркер-цикл и таблица — ~150 строк кода |
+| В. Kafka/RabbitMQ | Промышленный стандарт | Новая движущаяся часть, против нецелей §6; при 1000 событий/2 с Postgres-инбокс эквивалентен по гарантиям |
+
+Схема Б: приём = «проверил подпись → INSERT с уникальным `operator_event_id` → 200». Обработка = отдельный воркер: партии по `SKIP LOCKED`, каждая партия — по одной транзакции на событие; сбой события не останавливает партию (попытки с backoff, после 5 — пометка `DEAD` и метрика). Порядок доставки не важен: все переходы защищены условными апдейтами.
+
+### 2.2 Контроль параллелизма баланса
+
+| Вариант | Плюсы | Минусы |
+|---|---|---|
+| А. `SELECT ... FOR UPDATE` на счёт, проверка, списание | Читается легко | Два round-trip, легко забыть блокировку в новом коде |
+| **Б. Условный атомарный UPDATE (выбран)** | `UPDATE accounts SET balance_minor = balance_minor - ? WHERE id = ? AND balance_minor >= ?` → `rows=0` означает отказ; в PostgreSQL READ COMMITTED второй ждущий UPDATE переоценивает условие после коммита первого → ровно один успех (AC-10) без ручных блокировок | `balance_after` нужно брать из `RETURNING` в той же транзакции — дисциплина «проводка и баланс в одной tx» |
+| В. Optimistic locking (версия строки) + ретраи | Меньше блокировок | Больше кода и ретрай-логика; при нашем профиле (горячая строка счёта) проигрывает |
+
+Идемпотентность (AC-01, AC-09) — уникальные ключи как последняя линия: `topups UNIQUE (customer_id, idempotency_key)`, `payments UNIQUE (customer_id, idempotency_key)` + `UNIQUE (order_id)`; повтор возвращает сохранённый результат, списание не повторяется.
+
+### 2.3 Стратегия сверки
+
+| Вариант | Плюсы | Минусы |
+|---|---|---|
+| А. Полный опрос всех операций каждый цикл | Просто | Рост объёма, повторная обработка одного и того же |
+| **Б. Водяной знак по `updated_at` оператора + перекрытие окна 5 мин (выбран)** | Инкрементально; перекрытие ловит «операция стала SUCCESS сразу после чтения»; дедуп по `merchant_reference`; цикл зафиксирован в `reconciliation_runs` (AC-06) | Нужен надёжный курсор (keyset по `(updated_at, seq)`) |
+| В. Long-poll/stream от оператора | Минимальная задержка | Нереалистично для настоящего оператора, дороже в моке |
+
+Обе «расщелины» достижимости закрываются в бюджете:
+
+- **Оператор провёл, магазин не записал** — сверка создаёт пополнение задним числом (status `CREDITED`, source `RECONCILIATION`) по `merchant_reference`; воспроизводится в демо через admin-API мока.
+- **Магазин записал, оператор не провёл** — экспирация: topup в `PROCESSING` старше 10 мин (конфигурируемо) → запрос `GET /operator/operations/by-reference/{ref}` вне транзакции → 404 → `FAILED`; 200 SUCCESS → обычный кредит.
+
+Кредит — единый сервис `TopupCreditor` для всех трёх путей (воркер вебхуков, сверка, кнопка): условный `UPDATE topups SET status='CREDITED', ... WHERE id=? AND status='PROCESSING'` → если 0 строк, выход без проводки; иначе INSERT в леджер (частичный уникальный индекс — последняя линия) и `UPDATE accounts ... RETURNING balance_minor` в той же транзакции. Гонка «воркер и сверка обрабатывают один платёж одновременно» и «два воркера на одном событии» упирается в блокировку строки `topups` + переоценку условия → двойной проводки нет; даже при логической ошибке уникальный индекс леджера откатит вторую.
+
+### 2.4 Доставка статуса в интерфейс
+
+| Вариант | Плюсы | Минусы |
+|---|---|---|
+| А. SSE/WebSocket | Push, минимум задержки | Долгоживущие соединения при всплеске, переподключения, рестарты; ощутимо дороже в бюджете |
+| **Б. Polling 1 с + ETag/304 (выбран)** | Гарантия AC-02 (≤5 с) по построению; запрос — PK-lookup, `304` без тела; переживает любой рестарт; нагрузка ограничена числом открытых тикетов × 1/с | Постоянный фоновый трафик; при 1000 открытых тикетов = 1000 rps лёгких запросов — Tomcat и Postgres держат, отмечено в §6 |
+| В. Долгий polling (5–10 с) | Меньше запросов | Нарушает 5 с AC-02 |
+
+Кнопка «Проверить сейчас» → `POST /api/topups/{id}/refresh`: серверный throttle (не чаще 1 раза в 2 с на topup, in-memory) → точечная сверка (один `GET /operator/operations/by-reference`) вне транзакции → если SUCCESS, кредит через `TopupCreditor` с source `RECONCILIATION`. Оператор никогда не получает лавину от кнопок.
+
+## 3. Компоненты
+
+| Компонент | Ответственность |
+|---|---|
+| `web` (React SPA + nginx) | Экраны по мокапу §5 (шаги пополнения, тикет с автообновлением, история, оплата заказа), генерация `Idempotency-Key`, формат денег; nginx отдаёт статику и проксирует `/api` в shop-api |
+| `shop-api` / API | Аккаунт, пополнения (идемпотентно), приём вебхуков (HMAC + inbox), статус тикета (+ETag, +refresh с throttle), история, оплата заказов, журнал сверки |
+| `shop-api` / webhook-worker | Дрейн `webhook_events` (`SKIP LOCKED`, батчи, backoff, метрики) |
+| `shop-api` / TopupCreditor | Единственная точка зачисления: условный переход + проводка + баланс в одной транзакции |
+| `shop-api` / reconcile-worker | Циклы сверки от водяного знака с перекрытием; создание topup задним числом; экспирация PROCESSING; фиксация runs |
+| `operator-mock` / operator API | Регистрация платежей (дедуп по `reference`), авто-подтверждение с настраиваемой задержкой, API операций (курсор, по id/reference) |
+| `operator-mock` / dispatcher | Доставка вебхуков с подписью HMAC, повторами с нарастающим интервалом, параллелизмом |
+| `operator-mock` / admin | Режимы сбоев (NFR-06), batch-создание платежей для нагрузочного теста, flush очереди |
+| PostgreSQL | БД `shop` (леджер — истина по балансу), БД `operator` (истина по операциям оператора) |
+
+```mermaid
+graph LR
+    subgraph browser["Браузер проверяющего"]
+        SPA["web (React SPA)<br/>nginx :8080"]
+    end
+    subgraph compose["docker compose"]
+        API["shop-api :8080 внутренний<br/>REST + вебхук-приём + воркеры"]
+        MOCK["operator-mock :8081<br/>operator API + admin + dispatcher"]
+        PG[("PostgreSQL 18<br/>БД shop | БД operator")]
+    end
+    SPA -- "/api/* (proxy nginx)" --> API
+    API -- "POST /operator/payments" --> MOCK
+    API -- "GET /operator/operations*" --> MOCK
+    MOCK -- "POST /api/operator/webhooks (HMAC)" --> API
+    API --- PG
+    MOCK --- PG
+```
+
+### (а) Успешный вебхук
+
+```mermaid
+sequenceDiagram
+    participant S as SPA
+    participant A as shop-api
+    participant M as operator-mock
+    S->>A: POST /api/topups {amount, method} + Idempotency-Key
+    A->>A: tx: INSERT topups PROCESSING (уник. ключ)
+    A->>M: POST /operator/payments {reference, ...}
+    M-->>A: 201 {operation_id, PENDING}
+    A->>A: UPDATE topups SET operator_operation_id
+    A-->>S: 201 {topup} → SPA открывает тикет
+    S->>A: GET /api/topups/{id} (If-None-Match), каждые 1 с
+    Note over M: авто-подтверждение через delay
+    M->>A: POST /api/operator/webhooks (HMAC, event_id)
+    A->>A: подпись ок → INSERT webhook_events ON CONFLICT DO NOTHING
+    A-->>M: 200 (ACK немедленно)
+    A->>A: воркер SKIP LOCKED: tx: UPDATE topups WHERE status='PROCESSING' → INSERT леджер → UPDATE accounts RETURNING → пометить событие
+    S->>A: GET → 200 CREDITED (ETag сменился) — не позднее 5 с
+```
+
+### (б) Пропущенный вебхук → сверка → поздний вебхук
+
+```mermaid
+sequenceDiagram
+    participant M as operator-mock
+    participant A as shop-api
+    participant R as reconcile-worker
+    Note over M: fault: webhook drop (без повтора), платёж SUCCESS
+    M-x A: вебхук потерян
+    R->>M: GET /operator/operations?updated_since=watermark−5м (вне tx)
+    M-->>R: операция SUCCESS, reference=t-...
+    R->>R: tx: UPDATE topups WHERE status='PROCESSING' → кредит (source=RECONCILIATION, run_id)
+    R->>R: закрыть reconciliation_runs {scanned, credited}
+    Note over M: fault выключен — поздняя доставка (или дубль, или вне порядка)
+    M->>A: POST /api/operator/webhooks (тот же event_id или новый по той же операции)
+    A->>A: INSERT inbox (дубль события — DO NOTHING)
+    A->>A: воркер: UPDATE topups ... WHERE status='PROCESSING' → 0 строк → ACK, проводки нет
+    Note over A: последняя линия: частичный уник. индекс леджера по topup_id
+```
+
+### (в) Одновременные оплаты (AC-10)
+
+```mermaid
+sequenceDiagram
+    participant S1 as SPA (заказ A, $80)
+    participant S2 as SPA (заказ B, $80)
+    participant A as shop-api
+    S1->>A: POST /api/orders/{A}/payment + Idempotency-Key-1
+    S2->>A: POST /api/orders/{B}/payment + Idempotency-Key-2
+    par tx-1
+        A->>A: UPDATE accounts SET balance-=8000 WHERE id AND balance>=8000 → 1 строка
+        A->>A: INSERT payments, INSERT леджер (RETURNING balance=2000), UPDATE orders A → PAID
+    and tx-2 (ждёт блокировку строки)
+        A->>A: тот же UPDATE после коммита tx-1 → 0 строк
+        A-->>S2: 409 {code: INSUFFICIENT_FUNDS, missing_minor: 6000}
+    end
+    A-->>S1: 201 {order: PAID, balance_minor: 2000}
+    Note over A: инвариант: balance_minor = SUM(проводок леджера)
+```
+
+## 4. Модель данных
+
+БД `shop` (Flyway в `shop-api`, forward-only, `V1__schema.sql`):
+
+| Таблица | Ключи и ограничения | Назначение |
+|---|---|---|
+| `customers` | `id UUID PK`, `name`, `avatar_initials` | демо-покупатели |
+| `accounts` | `customer_id UUID PK FK`, `balance_minor BIGINT NOT NULL CHECK >= 0`, `updated_at` | доступный баланс = только зачисленное; инвариант NFR-03 против леджера |
+| `topups` | `id UUID PK`, `customer_id FK`, `amount_minor BIGINT CHECK > 0`, `method ENUM(APPLE_PAY,GOOGLE_PAY,CARD)`, `status ENUM(PROCESSING,CREDITED,FAILED)`, `source ENUM(WEBHOOK,RECONCILIATION) NULL`, `idempotency_key TEXT`, `merchant_reference TEXT UNIQUE`, `operator_operation_id TEXT NULL`, `paid_at/credited_at NULL`, `reconciliation_run_id NULL FK`, `created_at/updated_at` | `UNIQUE (customer_id, idempotency_key)` — AC-01; `PARTIAL INDEX (status='PROCESSING') INCLUDE (customer_id, amount_minor)` — pending-агрегат и экспирация |
+| `orders` | `id UUID PK`, `customer_id FK`, `total_minor CHECK > 0`, `title TEXT`, `items JSONB`, `status ENUM(NEW,PAID)`, `created_at` | позиции — JSONB (вырезаемое упрощение); `INDEX (customer_id, status)` |
+| `payments` | `id UUID PK`, `order_id UNIQUE FK`, `customer_id`, `amount_minor`, `idempotency_key`, `created_at` | `UNIQUE (customer_id, idempotency_key)` — AC-09; `UNIQUE (order_id)` — заказ нельзя оплатить дважды |
+| `ledger_entries` | `id BIGSERIAL PK`, `customer_id FK`, `entry_type ENUM(TOPUP,ORDER_PAYMENT)`, `topup_id NULL FK`, `payment_id NULL FK`, `amount_minor` со знаком (`+`/`−`), `balance_after_minor NOT NULL`, `created_at` | **частичный уникальный индекс `UNIQUE (topup_id) WHERE entry_type='TOPUP'` — последняя линия от двойного зачисления; `UNIQUE (payment_id) WHERE entry_type='ORDER_PAYMENT'`; `INDEX (customer_id, id DESC)` — история с «баланс после»** |
+| `webhook_events` | `id UUID PK`, `operator_event_id TEXT UNIQUE`, `event_type`, `payload JSONB`, `received_at`, `processed_at NULL`, `attempts INT DEFAULT 0`, `next_attempt_at`, `last_error TEXT` | inbox; дедуп на приёме; `INDEX (processed_at, next_attempt_at) WHERE processed_at IS NULL` |
+| `reconciliation_state` | singleton `id=1`, `watermark_updated_at TIMESTAMPTZ` | курсор сверки |
+| `reconciliation_runs` | `id UUID PK`, `started_at`, `finished_at NULL`, `status ENUM(RUNNING,DONE,ERROR)`, `scanned/credited/created/expired INT`, `error TEXT` | журнал сверки (AC-06, AC-08) |
+
+БД `operator` (Flyway в `operator-mock`):
+
+| Таблица | Ключи и ограничения |
+|---|---|
+| `payments` | `id UUID PK`, `seq BIGSERIAL UNIQUE` (курсор), `merchant_reference UNIQUE` (ссылка на пополнение магазина, AC-05), `customer_ref`, `amount_minor CHECK > 0`, `method`, `status ENUM(PENDING,SUCCESS,FAILED)`, `created_at`, `updated_at`, `confirmed_at NULL`, `result_delay_ms` |
+| `deliveries` | `id UUID PK`, `payment_id FK`, `event_id UUID UNIQUE`, `attempt INT`, `next_attempt_at`, `status ENUM(QUEUED,DELIVERED,EXHAUSTED)`, `last_http_code NULL` |
+
+**Инварианты (проверяются тестами, не только ограничениями):**
+
+1. `accounts.balance_minor = SUM(sign·amount_minor) FROM ledger_entries` по покупателю (NFR-03) — ассерт в конце каждого интеграционного сценария.
+2. У каждого `topup` не более одной TOPUP-проводки (частичный уникальный индекс).
+3. Переходы статусов односторонние: `PROCESSING → CREDITED | FAILED`; назад — никогда (условный UPDATE — единственный путь перехода).
+4. `deliveries.event_id` уникален — дубль события не создаёт второй доставки.
+
+Деньги — `BIGINT` в минорных единицах, суффикс `_minor`; время — `timestamptz`, UTC, в JSON — ISO-8601.
+
+## 5. Контракты
+
+### 5.1 REST API магазина (`/api`, авторизация — заголовок `X-Customer-Id`, демо)
+
+| Метод и путь | Тело / параметры | Ответы |
+|---|---|---|
+| `GET /api/me` | — | 200 `{customer, account:{available_minor, pending_minor}}` |
+| `GET /api/account` | — | 200 `{available_minor, pending_minor}` |
+| `POST /api/topups` | `{amount_minor, method}` + заголовок `Idempotency-Key` (UUID) | 201 `{topup}`; повтор с тем же ключом — 200 тот же `{topup}`; 422 `{code: AMOUNT_OUT_OF_RANGE}` ($5–$2000) |
+| `GET /api/topups/{id}` | — | 200 `{topup}` + `ETag`; 304 при `If-None-Match`; 404 |
+| `POST /api/topups/{id}/refresh` | — | 200 `{topup}`; throttle: чаще 1 раза в 2 с — 200 без похода к оператору |
+| `GET /api/history` | `type=all\|topups\|orders\|restored`, `from`, `to`, `limit`, `cursor` | 200 `{available_minor, pending_minor, restored_30d:{count,total_minor}, items:[{id,type,time,method,status,amount_minor,balance_after_minor,restored:{run_id,credited_at}\|null}]}` |
+| `GET /api/orders` / `GET /api/orders/{id}` | — | 200 список неоплаченных заказов покупателя / состав заказа |
+| `POST /api/orders/{id}/payment` | заголовок `Idempotency-Key` | 201 `{order: PAID, balance_after_minor}`; повтор — 200 тот же результат; 409 `{code: INSUFFICIENT_FUNDS, available_minor, required_minor, missing_minor}`; 409 `{code: ORDER_ALREADY_PAID}` (иной заказ) |
+| `GET /api/reconciliation/runs?limit=` | — | 200 журнал сверки (AC-06/AC-08 для инженера) |
+| `GET /api/reconciliation/restored?from&to` | — | 200 восстановленные операции: `{topup_id, amount_minor, run_id, credited_at}` (AC-08) |
+| `POST /api/operator/webhooks` | тело события + `X-Operator-Signature` | 200 всегда при корректной подписи (в т.ч. для дубля); 400 при битой подписи/теле |
+| `GET /actuator/health`, `/actuator/prometheus` | — | 200 |
+
+Ошибка — единая форма `{"code": "STABLE_CODE", "message": "...", "details": {...}}` (по навыку: стеки и внутренние сообщения не наружу).
+
+### 5.2 Контракт вебхука (мок → магазин)
+
+- `POST /api/operator/webhooks`, `Content-Type: application/json`.
+- Тело: `{"event_id":"uuid","type":"payment.confirmed|payment.failed","operation_id":"...","reference":"t-...","amount_minor":5000,"method":"CARD","occurred_at":"...Z"}`.
+- Заголовок `X-Operator-Signature: t=<unix_sec>, v1=<hex(HMAC-SHA256(secret, t + "." + body))>`; констант-тайм сравнение (вырезаемое: окно anti-replay ±10 мин).
+- Порядок и повторы: доставка может идти не по порядку и дублироваться; магазин идемпотентен по `event_id` (дедуп) и по `topup_id` (переход статуса + леджер). Повторы при недоступности магазина: 1 с → 2 с → 4 с → … cap 10 с, без жёсткого лимита попыток (восстановление после сбоя должно доносить всё — NFR-01/06). 2xx = доставлено, иначе повтор.
+- Секрет — env `OPERATOR_WEBHOOK_SECRET`, одинаковый в обоих сервисах (Compose).
+
+### 5.3 API мока оператора (`/operator`, `/admin`)
+
+| Метод | Назначение |
+|---|---|
+| `POST /operator/payments` `{reference, customer_ref, amount_minor, method}` | регистрация; дедуп по `reference` (повтор — 200 той же операции); после `confirm_delay_ms` авто-переход в SUCCESS/FAILED |
+| `POST /operator/payments:batch` `{count, amount_minor, customer_ref}` | для NFR-01 (1000 платежей одним вызовом) |
+| `GET /operator/operations?updated_since=<ts>&limit=` | список с курсором (keyset по `(updated_at, seq)`), AC-05 |
+| `GET /operator/operations/{id}`, `GET /operator/operations/by-reference/{ref}` | одна операция, AC-05 |
+| `GET /admin/faults`, `POST /admin/faults` | режимы сбоев (см. §7); частичное обновление |
+| `POST /admin/payments/{reference}/fail` | платёж уйдёт вебхуком `payment.failed` (AC-04) |
+| `POST /admin/dispatch/flush` | немедленно выгнать очередь доставок |
+
+### 5.4 Ключи идемпотентности
+
+| Поток | Ключ | Защита |
+|---|---|---|
+| Создание пополнения | `Idempotency-Key` (SPA, UUID) | `topups UNIQUE (customer_id, idempotency_key)` |
+| Регистрация у оператора | `merchant_reference = "t-" + idempotency_key` (детерминирован) | `payments.merchant_reference UNIQUE` — повторный POST вернёт ту же операцию |
+| Оплата заказа | `Idempotency-Key` | `payments UNIQUE (customer_id, idempotency_key)` + `UNIQUE (order_id)` |
+| Вебхук | `event_id` оператора | `webhook_events.operator_event_id UNIQUE`, `deliveries.event_id UNIQUE` |
+| Сверка | `merchant_reference` | существование CREDITED-topup/проводки делает повтор пустым |
+
+## 6. Нагрузка и всплески
+
+| Точка всплеска | Поведение | Ограничители (значения по умолчанию, все — конфиг) |
+|---|---|---|
+| Пачка вебхуков 1000/1–2 с | Приём = одна INSERT, не блокируется обработкой (NFR-01) | Tomcat `server.tomcat.threads.max=200`; Hikari shop-api `maximum-pool-size=10` |
+| Разбор inbox после всплеска | Воркеры тянут партии независимо; цель дрейна ≤30 с | `webhook.worker.threads=4`, `batch-size=50`, `poll-interval=200ms`; расчёт: 1000 событий × ~5–10 мс/tx / 4 воркера ≈ 2–3 с |
+| Повторные доставки после сбоя магазина | Диспетчер копит очередь с backoff и после восстановления доносит всё | мок: `dispatch.threads=16`, `batch=200`, `interval=500ms`, backoff 1→2→…→10 с, без лимита попыток |
+| Много клиентов опрашивают статус | Запрос — PK-lookup; 304 без тела; пауза только у незавершённых тикетов | poll 1 с; `ETag`; (вырезаемое: джиттер ±100 мс) |
+| Кнопка «Проверить сейчас» | Не ходит на оператора напрямую | throttle 2 с на topup, in-memory (один инстанс — задокументировано) |
+| Сверка при всплеске | Один цикл за раз (`RUNNING` guard в БД), чтение оператора вне транзакции | `reconcile.interval=20s`, `overlap=5min`, `page-size=500`, `expire-after=10min` |
+| Внешние вызовы и транзакции | Все вызовы оператора — вне tx; tx только на запись | правило в AGENTS.md, ревью-ворота |
+
+Метрики (NFR-05, Micrometer → `/actuator/prometheus`): `webhook_inbox_pending` (gauge), `webhook_inbox_oldest_age_seconds` (gauge), `webhook_processed_total{result=ok\|dead\|duplicate}`, `reconciliation_runs_total{result}`, `reconciliation_scanned_total`, `reconciliation_credited_total`, `payments_declined_total`, `topups_restored_total`. Логи — SLF4J key-value с `topup_id`/`event_id`/`run_id`, без секретов.
+
+Ориентиры SPEC: **5 с** — подтверждён (воркер — единицы мс, poll 1 с); **1000 вебхуков за 1–2 с** — подтверждён расчётом диспетчера (16 потоков × ~50–100 дост./с); **30 с дрейна** — подтверждён с запасом (ожидаемо 2–5 с; 30 с остаются планкой интеграционного теста).
+
+## 7. Имитация сбоев в моке (NFR-06)
+
+Управление: `POST /admin/faults` с частичным JSON, `GET /admin/faults` — текущее состояние; из интеграционных тестов — HTTP, из демо — цели `make demo-*` (curl). Все режимы по умолчанию выключены, применяются к последующим событиям (глобально; per-reference — только `fail`).
+
+| Режим (поле) | Что делает | Критерий |
+|---|---|---|
+| `confirm_delay_ms` (0–60000) | задержка авто-подтверждения платежа | AC-02/демо «Подтверждение» |
+| `webhook_delay_ms` (0–60000) | задержка доставки вебхука | NFR-06, демо гонок |
+| `webhook_drop` (bool) | потеря без повтора | AC-06, AC-07 |
+| `webhook_duplicate` (bool) | повторная доставка после 200 | AC-07, NFR-06 |
+| `webhook_reorder` (bool) | доставка в обратном порядке внутри батча | AC-07 |
+| `hold_delivery` (bool) | копить доставки, не отправляя (вкл/выкл с мгновенным flush) | NFR-02, NFR-01 «пачка после сбоя» |
+| `shop_outage` (bool) | диспетчер считает магазин недоступным без реальных запросов → нарастающий backoff | NFR-06 |
+| `fail_payment` (per-reference) | платёж завершится FAILED | AC-04 |
+
+## 8. Задачи
+
+**Этап A — ходовой скелет (T-01–T-03, параллельно; основной сценарий проходит к концу этапа B).**
+
+| № | Задача | Файлы | Шаги | Закрывает | Тесты задачи | Исполнитель | Ворота | Оценка |
+|---|---|---|---|---|---|---|---|---|
+| T-01 | Скелет репозитория и Compose | `Makefile`, `docker-compose.yml`, `shop-api/Dockerfile`, `operator-mock/Dockerfile`, `web/Dockerfile`, `web/nginx.conf`, `deploy/postgres-init.sql`, заголовки `shop-api/`, `operator-mock/`, `web/` | Gradle-мультипроект? Нет — два независимых Gradle-проекта + pnpm-проект; postgres-init создаёт БД `shop` и `operator`; multi-stage Dockerfile: gradle:9-jdk21 → temurin:21-jre; node:22-alpine → nginx; `make up` поднимает всё, `make check` — заготовка | NFR-04 | `docker compose config` + `make up` smoke (ворота вручную) | devops-engineer | `docker compose up --build` поднимает 4 контейнера, health обоих API зелёные | 1.0 ч |
+| T-02 | Скелет shop-api | `shop-api/settings.gradle.kts`, `build.gradle.kts`, `src/main/kotlin/meridian/shop/...`, `src/main/resources/application.yml`, `db/migration/V1__shop_schema.sql` (таблицы §4, БД shop), detekt+ktlint, error shape `{code,message,details}`, `/actuator` | Boot 4.1.x BOM, Kotlin 2.2.x, toolchain 21 + foojay resolver; JdbcClient; конфиг-классы `@ConfigurationProperties`; пакеты by feature: `billing.topups`, `billing.payments`, `webhook`, `reconciliation`, `shared` | — | smoke `@SpringBootTest` контекст поднимается с Testcontainers-Postgres | backend-engineer | `./gradlew build` зелёный (вкл. detekt, ktlint) | 1.25 ч |
+| T-03 | Мок оператора: ядро | `operator-mock/...` аналогично, `db/migration/V1__operator_schema.sql`, пакеты `payments`, `operations`, `dispatch` | register с дедупом по `reference`, авто-подтверждение (`confirm_delay_ms`), API операций с курсором, dispatcher: подпись HMAC, `deliveries`, параллелизм, backoff 1→10 с; конфиг через `@ConfigurationProperties` | AC-05 | `operations API: returns operations since cursor with reference` и др. (Testcontainers) | backend-engineer (параллельно с T-02) | `./gradlew build` зелёный | 1.75 ч |
+
+**Этап B — основной сценарий (T-04–T-09; T-04, T-08 параллельны после A; T-05 после T-04; T-06 после T-04; T-07 после T-03).**
+
+| № | Задача | Файлы | Шаги | Закрывает | Тесты задачи | Исполнитель | Ворота | Оценка |
+|---|---|---|---|---|---|---|---|---|
+| T-04 | Пополнения + вебхуки + кредит | `billing/topups/TopupController.kt`, `TopupService.kt`, `webhook/WebhookController.kt`, `webhook/WebhookInboxWorker.kt`, `billing/credit/TopupCreditor.kt`, `shared/Money.kt`, `V2__indexes.sql` при необходимости | POST /topups (идемпотентно, limits), register у оператора после коммита (внешний вызов вне tx), backfill `operator_operation_id`; приём вебхука: HMAC → INSERT ON CONFLICT; воркер SKIP LOCKED; `TopupCreditor`: условный UPDATE + леджер + `RETURNING`; GET /topups/{id} + ETag | AC-01, AC-03, AC-04, NFR-02 (механика inbox) | `AC-01 — повтор ключа не создаёт второе пополнение`; `AC-03 — вебхук зачисляет не позднее 5 с, source=WEBHOOK`; `AC-04 — failed вебхук не меняет баланс` | backend-engineer | build + новые тесты зелёные; ручной curl-путь вебхука | 2.0 ч |
+| T-05 | Заказы, оплата, история | `billing/payments/OrderPaymentController.kt`, `PaymentService.kt` (условный UPDATE + tx), `billing/history/HistoryController.kt`, seed-миграция `db/demo/V999__demo_data.sql` (профиль `demo`) | POST /orders/{id}/payment: условный UPDATE accounts → 409 INSUFFICIENT_FUNDS с `missing_minor`, иначе проводка + PAID; идемпотентность; GET /history с агрегатами, фильтрами, `restored_30d`; демо-данные: Roman ($20, PROCESSING $50, заказы $130 paid / $80 paid / $80 NEW ×2), Alice | AC-09, AC-10, AC-11, AC-12 | `AC-09 — оплата и ретрай с тем же ключом списывает один раз`; `AC-10 — две параллельные оплаты: ровно один успех`; `AC-11 — отказ с pending не в доступном`; `AC-12 — история показывает баланс после каждой операции` | backend-engineer (после T-04) | build + тесты; вручную curl две параллельные оплаты | 1.25 ч |
+| T-06 | Сверка | `reconciliation/ReconciliationWorker.kt`, `ReconciliationService.kt`, `ReconciliationController.kt`, `billing/topups/RefreshService.kt` | Цикл от водяного знака (updated_at − 5 мин, keyset), создание topup задним числом, кредит через `TopupCreditor` (source=RECONCILIATION, run_id), runs-журнал; экспирация PROCESSING старше 10 мин (внешний GET вне tx); POST /topups/{id}/refresh с throttle 2 с; guard «один run за раз» | AC-06, AC-07 (вместе с T-04), AC-08 | `AC-06 — сверка восстанавливает пропущенное и фиксирует цикл`; `AC-08 — API возвращает восстановленные с run_id и временем` | backend-engineer (после T-04; частично параллельно с T-05) | build + тесты | 1.5 ч |
+| T-07 | Режимы сбоев мока | `admin/AdminFaultsController.kt`, `dispatch/FaultState.kt`, `payments/PaymentLifecycle.kt` | Все режимы §7 + `/admin/payments:batch` + `/admin/dispatch/flush`; состояние в памяти, частичное обновление | NFR-06 | `NFR-06 — каждый режим меняет поведение доставки` (по одному тесту на режим) | backend-engineer (после T-03, параллельно с T-04) | build + тесты; ручная проверка curl | 1.0 ч |
+| T-08 | Каркас SPA | `web/package.json`, `vite.config.ts`, `src/main.tsx`, `src/api/client.ts`, `src/money.ts`, `src/state/customer.tsx`, react-router 7, демо-переключатель покупателя в шапке | Vite 8 + React 19 + TS strict; api-client с `X-Customer-Id` и `Idempotency-Key`; формат `$20.00` (en-US) — допущение; шапка по мокапу | AC-13 (каркас) | vitest: `money formats minor units` | frontend-engineer (параллельно с T-04/T-05/T-06) | `pnpm check && pnpm test` | 0.75 ч |
+| T-09 | Экраны SPA по мокапу | `src/pages/TopupAmount.tsx`, `TopupTicket.tsx` (polling-хук с ETag, stop в терминале), `History.tsx` (фильтры, restored-карточки), `OrderPay.tsx` (панель недостатка), `src/api/` типы | Три шага пополнения + превью «после подтверждения»; тикет: 4 этапа, пояснение о сверке, кнопки; история: три цифры, фильтры; оплата заказа: шаги, панель «Недостаточно средств» с «Пополнить на $X»; адаптив по мокапу (мобильные брейкпоинты) | AC-02, AC-13, AC-08 (UI) | vitest: `ticket polls until terminal status then stops`, `insufficient panel computes missing amount` | frontend-engineer (после T-08; мокает API) | `pnpm check && pnpm test`; ручной прогон против `make up` по мокапу | 2.0 ч |
+
+**Этап C — проверка и документация (после B; T-10 и T-11 параллельны, T-12 после, T-13 параллельно).**
+
+| № | Задача | Файлы | Шаги | Закрывает | Тесты задачи | Исполнитель | Ворота | Оценка |
+|---|---|---|---|---|---|---|---|---|
+| T-10 | Интеграционные тесты сценариев | `shop-api/src/integrationTest/kotlin/meridian/shop/it/` (source set с Testcontainers 2): `TopupWebhookIT.kt`, `ReconciliationIT.kt`, `OrderPaymentIT.kt`, `HistoryIT.kt`, `OperatorMockIT.kt` (AC-05), helper `assertBalanceInvariant` | Один стек Testcontainers (PG + оба приложения), сценарии из §2 диаграмм: (а), (б), (в); каждый тест заканчивается ассертом инварианта NFR-03; дедлайн-ассерты: кредит ≤5 с | AC-01–AC-12 (по списку в §9), NFR-03 | именованные по критериям (см. §9) | test-engineer | `./gradlew integrationTest` зелёный | 1.5 ч |
+| T-11 | Нагрузка, рестарт, наблюдаемость | `it/BurstIT.kt` (NFR-01: 1000 платежей через `/admin/payments:batch` + flush, закидывание ≤2 с, дрейн inbox ≤30 с, инвариант), `it/RestartIT.kt` (NFR-02: событие в inbox → рестарт контекста против той же БД → дообработка без двойного кредита), `it/MetricsIT.kt` (NFR-05: gauges/counters видны и правдоподобны после сценария) | Планк 30 с — верхняя граница, факт фиксируется в отчёте теста | NFR-01, NFR-02, NFR-05 | `NFR-01 — 1000 вебхуков: дрейн за 30 с без потерь и дублей`, `NFR-02 — рестарт завершает обработку без двойного зачисления`, `NFR-05 — метрики очереди, сверки и отказов видны` | test-engineer (после T-07) | integrationTest зелёный; факт времени в логе теста | 1.25 ч |
+| T-12 | Документация | `README.md`, `docs/architecture.md` (диаграммы §3, модель §4, параметры §6), `docs/DECISIONS.md` + `docs/adr/0001-webhook-inbox.md`, `0002-ledger-balance.md`, `0003-reconciliation-watermark.md`, `0004-status-polling.md`, `docs/TRACEABILITY.md`, дополнение `AGENTS.md` (§11 плана) | README: запуск одной командой, основной сценарий по шагам, «как убедиться в каждом AC», демо-команды; предупреждение про холодную сборку Docker | NFR-04, AC-08 (описание журнала) | — (проверка: новый читатель проходит сценарий по README) | tech-writer | README-путь пройден ведущим на чистой машине/контейнере | 1.0 ч |
+| T-13 | Сборка проверочной команды | `Makefile` цель `check` (см. §10), `make demo-*` (curl-сценарии: AC-10 параллельные оплаты, восстановление сверкой через faults) | lint/typecheck/test обоих сервисов и web + integrationTest | NFR-04 | — | devops-engineer | `make check` от нуля до зелёного на машине с Docker | 0.5 ч |
+
+**Сумма: 15.75 ч** (в бюджете 8–16; буфер ~0.25 ч — при перегрузе резать из §«можно вырезать»). Параллельные ветки: A: T-01 ∥ T-02 ∥ T-03; B: T-04 ∥ T-07 ∥ T-08; T-05/T-06 после T-04; C: T-10 ∥ T-11 ∥ T-13, T-12 последней.
+
+**Можно вырезать (сэкономит ~0.75–1.0 ч, если планка не берётся):**
+
+- `orders.items` как JSONB вместо отдельной таблицы позиций — уже так; вырезать вовсе (состав из одной строки total): −0.25 ч
+- окно anti-replay подписи (оставить только HMAC): −0.25 ч
+- джиттер polling и `ETag` на `/api/history` (ETag только на тикете): −0.25 ч
+- `/operator/payments:batch` (тест NFR-01 создаёт платежи параллельными POST — медленнее, но проще): −0.25 ч
+- `webhook_reorder` режим (частично покрывается `hold_delivery` + дубликатами): −0.25 ч
+
+## 9. Покрытие
+
+| Критерий | Задачи | Тесты (имя содержит критерий) |
+|---|---|---|
+| AC-01 | T-04 | `AC-01 — повтор запроса с тем же ключом не создаёт второе пополнение` |
+| AC-02 | T-09, T-04 | `ticket polls until terminal status then stops` (vitest) + ассерт «статус увиден ≤5 с» внутри теста AC-03 |
+| AC-03 | T-04 | `AC-03 — вебхук зачисляет за ≤5 с, source=WEBHOOK, сверка не участвует` |
+| AC-04 | T-04, T-07 | `AC-04 — failed вебхук ставит «Не прошло», баланс не меняется` |
+| AC-05 | T-03 | `AC-05 — операции оператора доступны списком за период и по id/reference со ссылкой на пополнение` |
+| AC-06 | T-06, T-07 | `AC-06 — сверка восстанавливает пропущенное (source=RECONCILIATION) и фиксирует цикл` |
+| AC-07 | T-06, T-04 | `AC-07 — поздний, повторный и внеочередной вебхук не меняют баланс и источник` |
+| AC-08 | T-06, T-09 | `AC-08 — API restored-списка содержит run_id и время`; vitest `history restored filter marks recovered entries` |
+| AC-09 | T-05 | `AC-09 — оплата списывает, ретрай с тем же ключом не списывает второй раз` |
+| AC-10 | T-05 | `AC-10 — две параллельные оплаты по $80 с баланса $100: ровно один успех, баланс $20` |
+| AC-11 | T-05, T-09 | `AC-11 — отказ при нехватке: pending не в доступном, missing_minor корректен` + vitest панели |
+| AC-12 | T-05, T-09 | `AC-12 — история показывает тип/время/способ/статус/сумму/баланс-после и пометки restored` |
+| AC-13 | T-09, T-08 | vitest: шаги пополнения, превью баланса, этапы тикета; ручной чек-лист README по мокапу (десктоп + телефон) |
+| NFR-01 | T-11, T-03 | `NFR-01 — 1000 вебхуков: приём не блокируется, дрейн ≤30 с, инвариант цел` |
+| NFR-02 | T-11, T-04 | `NFR-02 — рестарт между приёмом и обработкой завершает обработку без двойного зачисления` |
+| NFR-03 | T-10 | helper `assertBalanceInvariant` в конце каждого IT (перечислен в TRACEABILITY для каждого сценария) |
+| NFR-04 | T-01, T-12, T-13 | `make check` собирает и запускает всё; README-путь пройден ведущим |
+| NFR-05 | T-04, T-06, T-11 | `NFR-05 — метрики очереди/сверки/отказов отражают сценарий` |
+| NFR-06 | T-07, T-10, T-11 | `NFR-06 — delay/drop/duplicate/reorder/hold/outage/fail воспроизводятся через admin API` |
+
+## 10. Команда проверки
+
+`make check` (корень), требует Docker, бюджет ≤15 мин:
+
+| Шаг | Команда | Где | Docker | Время |
+|---|---|---|---|---|
+| 1 | `./gradlew build` (тесты + detekt + ktlint) | `shop-api/` | нет (toolchain 21 скачается сам) | ~2 мин |
+| 2 | `./gradlew build` | `operator-mock/` | нет | ~1.5 мин |
+| 3 | `pnpm install --frozen-lockfile && pnpm check && pnpm lint && pnpm test` | `web/` | нет | ~1 мин |
+| 4 | `./gradlew integrationTest` (Testcontainers 2: PG + оба сервиса; включает NFR-01/02) | `shop-api/` | **да** | ~6–9 мин |
+| 5 | `docker compose config -q` + сборка образов `docker compose build` (smoke NFR-04) | корень | **да** | ~2 мин холоднее при первом запуске |
+
+Отдельно: `make up` (поднимает демо), `make demo-concurrent` (AC-10 curl), `make demo-reconcile` (fault + восстановление), `make down`, `make logs`.
+
+## 11. Правила для AGENTS.md (добавить после утверждения)
+
+1. Версии: Spring Boot 4.1.x (OSS-поддержка до ~07.2027; 4.0 — EOL 31.12.2026, не использовать), Kotlin 2.2.x из BOM Boot, toolchain JDK 21 LTS + foojay-resolver, Gradle wrapper 9.x, Testcontainers 2.x и JUnit 6 из BOM Boot 4, React 19 + Vite 8 + TS strict, PostgreSQL 18.
+2. Доступ к данным: Spring JDBC (`JdbcClient`) с явным параметризованным SQL, без JPA; persistence-модели отдельно от API-моделей.
+3. Транзакции: одна транзакция на бизнес-операцию; внешние HTTP-вызовы — всегда вне транзакции; переходы статусов — только условные `UPDATE ... WHERE status = ...`.
+4. Деньги — `BIGINT` минорные единицы (`*_minor`); время — `timestamptz`/`Instant`, ISO-8601 в JSON.
+5. Миграции — Flyway, forward-only, `V<n>__*.sql`; демо-данные — отдельная миграция, включаемая профилем `demo`.
+6. Ошибки: ожидаемые — sealed-результаты; наружу — `{code, message, details}` со стабильными кодами.
+7. Логирование: SLF4J key-value, `topup_id`/`event_id`/`run_id` в каждой строке операции; секреты не логируются; функция не логирует и не пробрасывает одну ошибку дважды.
+8. Структура: пакеты by feature (`billing.topups`, `billing.payments`, `webhook`, `reconciliation`, `shared`); API → domain → infra; `internal` для неэкспортируемого.
+9. Тесты: имена с кодом критерия (`AC-xx — поведение`); интеграционные — в source set `integrationTest`; ассерт инварианта баланса в конце каждого сценария.
+10. Порядок сборки/проверки — через `make check`; запуск демо — `make up`.
+
+## 12. Риски и открытые вопросы
+
+**Риски:**
+
+1. **Совместимость Boot 4.1 + Kotlin 2.2 + Gradle 9** — заявлено поддерживаемым, но точный патч закрепить в первые 30 мин T-02; fallback: Gradle 8.14. Не конфликтует с критериями, только со сроком.
+2. **Отклонение от навыка**: kotlin-backend требует JUnit 5 и `runTest`/виртуальное время, но Boot 4 несёт JUnit 6 и Testcontainers 2 (пакеты переименованы) — зафиксировать как осознанное правило проекта (правила проекта старше навыка по AGENTS.md); риска по существу нет, риска по незнанию API Testcontainers 2 — немного времени.
+3. **Docker-only у проверяющего**: первый `docker compose up --build` качает Gradle/pnpm-зависимости — холодный старт 5–10 мин; README обязан предупреждать; кэш-томы для Gradle и pnpm в Compose.
+4. **NFR-01/02 тесты сложнее остальных** (оркестрация контейнеров, рестарт контекста) — вероятное место перерасхода; перебор гасится списком «можно вырезать».
+5. **In-memory throttle кнопки и fault-state мока** валидны при одном инстансе — задокументировать как ограничение (нецел: горизонтальное масштабирование).
+6. **Долгий PROCESSING после падения регистрации у оператора** висит до экспирации 10 мин — в демо и тестах управляется `make`/fault-режимами, в README указано.
+
+**Открытые вопросы (пользователю вместе с утверждением плана):**
+
+1. Формат суммы: мокап рисует `$20,00`, предлагаю en-US `$20.00` — ок?
+2. Кнопка «Проверить сейчас» при успехе зачисляет с источником «сверка» (помечается как восстановленное) — приемлемо?
+3. Экспирация PROCESSING по умолчанию 10 мин (конфигурируемо) — ок для демо?
+4. Позиции заказа — JSONB без отдельной таблицы (состав показывается из JSON) — ок?
+
+---
+
+## Verdict
+
+План готов к критике. Все 19 критериев (AC-01–AC-13, NFR-01–NFR-06) закрыты задачами и именованными тестами с двусторонней трассировкой (§9); каждая задача имеет точные пути, ворота и оценку; сумма 15.75 ч — в бюджете, с запасным списком на вырезание; числовые ориентиры SPEC подтверждены расчётом (§6) и проверяются тестами с теми же планками. Спорные места вынесены явно: нестандартная связка версий (риск 1–2), отклонение от навыка по JUnit, поведение кнопки и формат денег (вопросы 1–2).
+
+## Findings
+
+1. **Высокий**: сочетание Boot 4.1.x / Kotlin 2.2.x / Gradle 9.x / Testcontainers 2 / JUnit 6 — проверено по документации на уровень линий, но не на уровень конкретных патчей; закрепляется первой задачей T-02 с готовым fallback (Gradle 8.14).
+2. **Высокий**: бюджет 15.75 ч почти без буфера; интеграционные тесты NFR-01/02 — главный кандидат на перерасход, компенсация — «можно вырезать» (~0.75–1.0 ч).
+3. **Средний**: Docker-only проверяющий — холодная сборка multi-stage образов 5–10 мин; смягчается кэш-томами и предупреждением в README.
+4. **Средний**: поведение кнопки «Проверить сейчас» (источник «сверка») и формат денег — семантические решения, требующие подтверждения заказчика до реализации.
+5. **Низкий**: in-memory throttle и fault-state корректны только при одном инстансе каждого сервиса — осознанное ограничение, задокументировать.
+
+## Verified
+
+- Прочитаны `AGENTS.md`, `docs/SPEC.md` (AC-01–AC-13, NFR-01–NFR-06, D-1–D-3, §5–§7), `design/mockups/variant-4.html` (экраны, состояния, тексты, статусы), `README.md`, рабочий журнал `.dev-agents/work/2026-12-23-payment-reconciliation.md`; состав репозитория обойдён `find`.
+- Навык `dev-agents:kotlin-backend` загружен и учтён; его конфликты с окружением (JUnit 6 вместо 5 из-за Boot 4) названы явно.
+- Версии проверены поиском (декабрь 2026): Spring Boot 4.0 — OSS-EOL 31.12.2026, актуальная OSS-линия 4.1.x (≈ до 07.2027), 4.2 — в милях; Kotlin 2.5.0 вышел 02.12.2026 (слишком свеж — берём 2.2.x из BOM); Testcontainers 2.0 (окт. 2025, переименование артефактов) управляется Boot 4; Vite 8 стабилен с 03.2026, требует Node 20.19+/22.12+; JDK 21 LTS — рекомендованный toolchain для Boot 4, локальный JDK 23 покрывается foojay-провижинингом.
+- Расчёты пропускной способности (§6): дрейн 1000 событий при 4 воркерах ≈ 2–3 с против планки 30 с; диспетчер с 16 потоками ≈ 800–1600 доставок/с против 1000/2 с.
+- Гонки закрыты механикой PostgreSQL READ COMMITTED (переоценка условия UPDATE после блокировки) + частичными уникальными индексами; каждая защищённая гонка имеет именованный тест.
+
+## Not verified
+
+- Фактическая сборка и прохождение тестов (код не пишется на этой стадии) — совместимость патчей Boot 4.1.x/Kotlin/Gradle подтвердится только в T-02.
+- Реальные тайминги в Docker на машине проверяющего (fsync, холодный старт) — приняты оценки, планка 30 с оставлена с запасом.
+- Поведение Vitest/vitest-testing-library и react-router 7 на выбранных версиях — стандартная связка, не проверялась запуском.
+- Предположения, требующие ответа заказчика: формат денег `$20.00`, источник «сверка» для кнопки, экспирация 10 мин, JSONB-позиции заказа.
+
+Sources: [Spring Boot 4.0 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Release-Notes), [HeroDevs: Spring Boot 4.0 EOL](https://www.herodevs.com/blog-posts/spring-boot-4-0-end-of-life), [Kotlin 2.5.0 Released](https://blog.jetbrains.com/kotlin/2026/12/kotlin-2-5-0-released), [Kotlin Releases](https://kotlinlang.org/docs/releases.html), [Testcontainers 2.0 migration](https://ankurm.com/migrating-to-testcontainers-2-0-artifact-renames-package-moves-junit-6), [Spring Boot 4 testing changes](https://www.reddit.com/r/SpringBoot/comments/1pczt7z/whats_new_for_testing_in_spring_boot_4_and_spring), [Vite 8 / Rolldown](https://fabwaseem.com/blog/vite-8-rolldown-upgrade-guide).
+
+</details>
+
+## Критика плана — critic
+
+Запущен через универсального агента (у профильного критика в этом окружении нет инструментов чтения
+файлов). Прочитал `AGENTS.md`, `docs/SPEC.md`, план попытки 2, мокап; версии проверил поиском;
+гонки проанализировал вручную; арифметику нагрузок пересчитал. Отчёт сохранён как получен.
+
+<details open>
+<summary>Отчёт критика (как получен)</summary>
+
+### Verdict
+
+**Go с правками**: механика денег и гонок в плане держится, но один подвох в рестарте глушит сверку насовсем (P0), сценарий нагрузочного теста NFR-01 не определён до конца, а связка Gradle 9 + Kotlin 2.2 официально не поддерживается — всё это чинится абзацами плана до старта кода.
+
+### Findings
+
+**P0-1. Незавершённый цикл сверки навсегда глушит reconciliation (§6 «Сверка при всплеске», §4 `reconciliation_runs`)**
+
+Сценарий по шагам: (1) reconcile-worker начал цикл — вставлена строка `reconciliation_runs` со статусом `RUNNING`; (2) shop-api падает или его перезапускают посреди цикла (ровно то, что SPEC требует проверять: NFR-02) — транзакция с закрытием run'а не выполняется; (3) после старта новый цикл видит `RUNNING`-гард «один цикл за раз» и пропускает итерацию; строка `RUNNING` никем не закрывается; (4) каждый следующий цикл пропускается вечно. Вебхук, потерянный после этого момента, не восстанавливается никогда: баланс покупателя, оплатившего у оператора, не пополняется, и никакая метрика это не подсвечивает (`reconciliation_runs_total{result=…}` просто перестаёт расти). Все задачи плана при этом закрыты, RestartIT (T-11) зелёный — он проверяет только inbox, не гард.
+
+Задетые критерии: AC-06, NFR-02 (в сочетании), NFR-05 (молчание).
+
+Исправление: stale-takeover — цикл считает `RUNNING`-run старше N минут завершившимся с `ERROR` и стартует свой; правило в §11 + тест «рестарт посреди RUNNING → следующий цикл работает». Цена: ~10 строк кода, абзац в плане, один тест.
+
+**P1-1. Путь вебхука «операция, которой магазин не знает» не определён, и на нём стоит сам тест NFR-01 (§5.3 `/operator/payments:batch`, T-11)**
+
+Сценарий: (1) T-11 создаёт 1000 платежей через `/admin/payments:batch` — сигнатура `{count, amount_minor, customer_ref}` не принимает ссылок, значит `merchant_reference` генерирует мок; (2) магазин о них не знает — 1000 вебхуков приходят с неизвестными reference; (3) план не определяет поведение воркера: если событие уходит в retry (5 попыток с неуказанным backoff) — 1000 событий × 5 попыток × backoff даёт горизонт дрейна заведомо больше планки 30 с из §6; если помечать processed-игнором — зачисление повисает на циклах сверки с интервалом 20 с, и инвариант баланса в конце теста придётся ждать 40–60 с, чего сценарий T-11 не описывает; (4) плюс ретро-создание пополнений для `customer_ref`, которого нет в магазине, — тоже не определено (skip? ошибка?). Инженер T-11 будет импровизировать на самом дорогом этапе.
+
+Задетые критерии: NFR-01, AC-06, NFR-03 (ассерт конца теста).
+
+Исправление: зафиксировать в плане: воркер для неизвестного reference помечает событие processed с `result=unknown` (без retry), зачисление — только сверкой; batch-тест ждёт 2–3 цикла сверки и проверяет инвариант после них; поведение для неизвестного `customer_ref` — skip+лог. Цена: полчаса мысли, несколько строк в §8/§11.
+
+**P1-2. Рестарт operator-mock теряет таймеры авто-подтверждения — платёж зависает в PENDING навсегда, и пути восстановления нет (§3 «авто-подтверждение с настраиваемой задержкой», §4 `payments`)**
+
+Сценарий: (1) платёж зарегистрирован, `confirm_delay_ms` ticking в памяти мока (план не говорит, что lifecycle основан на скане БД); (2) мок перезапускается — таймер потерян, платёж навсегда PENDING; (3) магазин: тикет крутит «Подтверждение» вечно, сверка видит PENDING и не зачисляет, экспирация по `GET by-reference` получает 200 PENDING — а план определяет только «404 → FAILED; 200 SUCCESS → кредит»; ветка 200-PENDING не описана; (4) покупатель заплатил (по легенде), магазин не зачислит никогда. Это также подрывает заявление NFR-04 «замена мока на реального оператора не затрагивает ядро» — у реального оператора PENDING — нормальное долгое состояние.
+
+Задетые критерии: NFR-02, AC-06, NFR-04.
+
+Исправление: lifecycle платежей мока — сканером по БД (`confirm_due <= now()`), не таймерами в памяти; экспирации добавить правило «200 PENDING → оставить PROCESSING, перепроверить в следующем цикле». Цена: выбор дизайна на старте T-03 — бесплатно сейчас, час-два переделки после.
+
+**P1-3. Связка Gradle 9 + Kotlin 2.2.x официально не поддерживается, а раздел «Verified» плана утверждает обратное (§11 правило 1, риск 1)**
+
+Проверено поиском: KGP 2.2.0–2.2.10 официально совместимы только до Gradle 8.14; полную поддержку Gradle 9 несёт линия KGP 2.5.0 (до 9.8.1). План пишет «Gradle wrapper 9.x» + «Kotlin 2.2.x из BOM Boot» и в Verified заявляет «версии проверены поиском» — заявление неверно на уровне линий, не патчей. Заодно две фактические ошибки в Verified: Spring Boot 4.2.0 вышел 2026-11-19 («4.2 — в милях» — неверно), а BOM Boot 4.1 управляет Kotlin 2.3.21, не 2.2.x. Fallback «Gradle 8.14» в риске 1 есть, но как «точный патч закрепить в первые 30 минут» — это не риск, это почти гарантированный исход, и он съест часть T-02.
+
+Задетые критерии: D-3 (срок), достоверность плана для следующего инженера.
+
+Исправление: сразу зафиксировать в §11 рабочую пару — либо Gradle 8.14 + Kotlin 2.2.x/2.3.x, либо Gradle 9.x + Kotlin 2.5.x (если BOM позволяет оверрайд); поправить формулировки Verified. Цена: абзац, ноль кода.
+
+**P1-4. Путь «проверяющего только с Docker» ломается на шаге 1 make check (§10, риск 3)**
+
+Сценарий: (1) у проверяющего нет ни JDK, ни pnpm — только Docker; (2) шаг 1 `./gradlew build`: Gradle wrapper требует JVM на хосте, чтобы вообще запуститься; foojay скачивает toolchain, но не лаунчер; шаг падает до всякого Docker; шаг 3 требует pnpm на хосте; (3) Docker-only работает только `make up` (сборка в контейнерах), а риск 3 и README-предупреждение addressing только холодную сборку Compose. Либо проверяющий идёт по урезанному пути без `make check`, либо план должен это честно сказать. Оценка «5–10 мин холодный старт» тоже занижена: две Gradle-сборки внутри multi-stage без кэша стадии сборки (кэш-томы упомянуты для Compose-рантайма, не для BuildKit) + пул базовых образов — реалистично 15–30 мин на домашней сети.
+
+Задетые критерии: NFR-04, D-3 («может разобрать без предварительных знаний»).
+
+Исправление: в README развести два пути — «полная проверка: нужен любой JDK 17+ и pnpm, дальше toolchain сам» и «только Docker: make up + make demo-*»; в Dockerfile использовать BuildKit cache-mount для Gradle/pnpm. Цена: час T-12, строчка в рисках.
+
+**P1-5. Бюджет 15,75 ч без настоящего буфера, и «параллельность» половины задач фиктивна (§8, §9)**
+
+Сценарий: T-10 (инфраструктура Testcontainers с PG и обоими приложениями, 5 классов сценариев, инвариант в каждом) + T-11 (нагрузка + рестарт контекста + метрики) оценены в 2,75 ч — реалистично 4–6 ч; T-04 (пополнения + inbox + воркер + кредитор + ETag + три именованных теста) в 2 ч — реалистично 3–4 ч. Список «можно вырезать» даёт максимум ~1 ч против вероятного перерасхода 3–5 ч при потолке бюджета 16 ч (D-3). Параллельность: T-02∥T-03 и T-05∥T-06 — один и тот же исполнитель backend-engineer, T-10∥T-11 — один test-engineer: это последовательные суммы, не параллельность; общие файлы (Makefile у T-01/T-13, миграции у T-02/T-04/T-05, package.json у T-08/T-09) добавят стыковочное время.
+
+Задетые критерии: D-3.
+
+Исправление: честно просуммировать по исполнителям (wall clock ≈ 10–11 ч только backend), заранее объявить линию MVP «если перерасход: режем ETag-history, reorder, batch — и приближаем дедлайн-ассерты к логам, а не к таймерам». Цена: переразметка таблицы, 20 минут.
+
+**P2-1. Расчёт диспетчера в §6 противоречит его же ограничителям**
+
+Заявлено «16 потоков × 50–100 дост./с = 800–1600/с», но собственные же лимитеры — `batch=200, interval=500ms` — дают потолок подпитки 200/0,5 с = 400/с, то есть 1000 доставок не быстрее чем за ~2,5 с против ориентира «1–2 с». Потоки не простаивают — их просто нечем кормить. Исправление: `interval=100ms` или `batch=500` (и пересчитать), либо честно написать «~2,5–3 с, ориентир подтверждаем с оговоркой». Цена: одна строка конфига и одна строка плана. Задетые критерии: NFR-01 (ориентир).
+
+**P2-2. У тикета четыре этапа, а данных для двух из них у магазина нет до зачисления (T-09, §4 `topups`)**
+
+Сценарий: мокап показывает «Оплачен ✓ 12:58:11» и текущий этап «Подтверждение — ждём оператора» одновременно. Магазин узнаёт об оплате только из вебхука (или кнопки-сверки): до него в БД есть только `created_at` и PROCESSING. Различить «оплачен у оператора, ждём вебхук» и «ещё не оплачен» без похода к оператору на каждый poll (что план явно запрещает — «оператора не вызывает») невозможно. Vitest в T-09 мокает API — тесты пройдут на данных, которых не будет в реальном API; щель проявится в конце, на ручном прогоне T-12. Исправление: решить до T-09 — либо этапы «Оплачен/Подтверждение» схлопываются в «Подтверждение» до зачисления (время «Оплачен» появляется задним числом из `occurred_at` вебхука), либо poll редко (раз в 5 с) точечно спрашивает оператора. Цена: решение + маленькая правка контракта `{topup}` (поля `paid_at`). Задетые критерии: AC-02, AC-13.
+
+**P2-3. Тест AC-10 может пройти холостым, если не задать механизм одновременности (T-05)**
+
+План называет тест «две параллельные оплаты», но не фиксирует механизм: если запросы идут из двух потоков без барьера или последовательно, второй получает 409 при уже списанном балансе — условный UPDATE при этом ни разу не соревнуется, и обязательная проверка из задания проверена фиктивно. Исправление: в тесте — CountDownLatch/барьер, оба запроса стартуют до любого из них; ассерт «ровно один 201, один 409, баланс 2000». Цена: абзац в T-05. Задетые критерии: AC-10.
+
+**P3-1. История (T-05) зависит от данных, которые появляются только в T-06**
+
+`GET /api/history` в T-05 включает `restored_30d` и фильтр «восстановленные», но восстановленные пополнения создаёт сверка из T-06, идущей после. Либо seed V999 фабрикует CREDITED-topup с run-строкой напрямую, либо тест AC-12 переносится за T-06 — сейчас не сказано. Цена: строка в §8. Задетые критерии: AC-12.
+
+**P3-2. Мобильный мокап скрывает «Баланс после», а AC-12 требует его для каждой операции**
+
+В мокапе `.app.m .ev .ba{display:none}` — на телефоне колонка «Баланс после» исчезает. Слепое «адаптив по мокапу» из T-09 нарушит букву AC-12 на мобильном. Исправление: одна строка в T-09 — «Баланс после» на мобильном переносится, а не скрывается. Задетые критерии: AC-12, AC-13.
+
+### Что в плане держится и менять не стоит
+
+1. **Inbox + SKIP LOCKED + дедуп `event_id`**: приём вебхука (одна INSERT → 200), рестарты, дубли и два воркера закрыты корректно; NFR-02 по цепочке вебхуков обеспечен по построению.
+2. **Тройная линия от двойного зачисления** (условный `UPDATE topups WHERE status='PROCESSING'` → частичный уникальный индекс леджера → уникальный `event_id`): гонки «воркер vs сверка vs кнопка» и повторные/поздние/внеочередные вебхуки (AC-07) действительно безопасны в любой точке — механика переоценки условия в READ COMMITTED применена правильно.
+3. **Условный `UPDATE accounts WHERE balance_minor >= ?` с `RETURNING`** — AC-10 решён по построению, без ручных блокировок и ретраев.
+4. **Водяной знак с 5-минутным перекрытием по `(updated_at, seq)`**: операции, обновлённые оператором во время скана, всегда попадают в следующее окно (новый `updated_at` = момент коммита, всегда впереди курсора), пропущенных нет — сценарии смещения строк проверены вручную.
+5. **Экспирация PROCESSING не теряет денег**: FAILED ставится только при 404 от оператора (платёж реально не существует), 200 SUCCESS уходит в кредит; перезапуск на каждом шаге диаграмм (а)/(в) не теряет и не задваивает средства.
+
+### Verified
+
+- Прочитаны полностью: `AGENTS.md`, `docs/SPEC.md` (AC-01…AC-13, NFR-01…NFR-06, D-1…D-3, нецели, §5, §7), план попытки 2 в `.dev-agents/work/2026-12-23-payment-reconciliation.md`, мокап `design/mockups/variant-4.html`; состав репозитория обойдён `find` (кода пока нет — только документы и мокапы).
+- Версии проверены поиском (декабрь 2026): Spring Boot 4.1.0 GA 2026-06-10, 4.2.0 GA 2026-11-19, OSS-поддержка 4.0 истекает 2026-12-31; KGP 2.2.x — полная поддержка только до Gradle 8.14, Gradle 9.x поддерживается с KGP 2.5.0; Boot 4 BOM несёт Testcontainers 2 и JUnit 6; Vite 8 — стабилен с 2026-03-12, требует Node 20.19+/22.12+ (плановый node:22-alpine совместим); PostgreSQL 18 — релиз 2025-09-25.
+- Гонки проанализированы вручную: воркер vs сверка vs кнопка vs два воркера, дубли, внеочередные события, перезапуск на каждом шаге диаграмм (а)–(в), смещения строк против водяного знака и keyset-курсора.
+- Арифметика §6 пересчитана (дрейн, диспетчер, пул против Tomcat).
+
+### Not verified
+
+- Сборка и тесты не запускались — кода ещё нет; совместимость конкретных патчей Boot 4.1.x/KGP/Gradle подтвердится только в T-02.
+- Реальные тайминги Docker на ноутбуке проверяющего (холодная сборка, fsync, Testcontainers 2 на практике) — оценки.
+- Фактическая длительность задач — все оценки плана приняты как заявленные и оспорены только аргументацией, не измерениями.
+
+Источники: [Spring Boot 4.1.0 RC1 Release Notes](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.1.0-RC1-Release-Notes), [Spring Boot 4.0 Migration Guide](https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide), [Spring Boot EOL](https://www.herodevs.com/blog-posts/spring-boot-4-0-end-of-life), [VersionLog: Spring Boot 4.0 lifecycle](https://versionlog.com/spring-boot/4.0), [Kotlin: Configure a Gradle project](https://kotlinlang.org/docs/gradle-configure-project.html), [Gradle Compatibility Matrix](https://docs.gradle.org/current/userguide/compatibility.html), [Migrating to Testcontainers 2.0](https://ankurm.com/migrating-to-testcontainers-2-0-artifact-renames-package-moves-junit-6), [Vite 8 announcement](https://vite.dev/blog/announcing-vite8), [PostgreSQL 18.0 release notes](https://www.postgresql.org/docs/release/18.0).
+
+</details>
+
+Принято — все 11 замечаний критика:
+
+| № | Что изменилось в плане | Где зафиксировано |
+|---|---|---|
+| P0-1 | Право на цикл сверки — advisory lock PostgreSQL: освобождается сам при падении процесса. Записи RUNNING старше 60 секунд помечаются ERROR. Добавлен тест «цикл, прерванный перезапуском, не блокирует сверку» | `docs/architecture.md` §3.4, §8; T-07 |
+| P1-1 | Вебхук по неизвестной операции обрабатывается с результатом UNKNOWN без повтора. Нагрузочный тест создаёт пополнения через API магазина, а не через batch-эндпоинт мока | §7; T-05, T-11 |
+| P1-2 | Жизненный цикл мока ведёт сканер по базе (`confirm_due_at`), а не таймеры. AUTHORIZED не истекает; PENDING старше срока — «Не прошло» с причиной EXPIRED | §4, §9; ADR-0005 |
+| P1-3 | Версии сверены с первоисточниками. Выбран Gradle 8.14.x, Kotlin из BOM Spring Boot | §14; ADR-0006 |
+| P1-4 | README разводит два пути: полная проверка (нужны JDK и pnpm) и демо только с Docker; первая сборка — 15–30 минут; кэш зависимостей на этапе сборки | T-01, T-12 |
+| P1-5 | Оценки подняты до реалистичных: сумма 18 часов. Задачи разложены по дорожкам с настоящей параллельностью, критический путь около 10 часов, есть линия минимума и порядок сокращений | `docs/PLAN.md` |
+| P2-1 | Диспетчер: партии по 500, опрос 100 мс. В тесте печатается фактическое время подачи; утверждаются приём всех событий и дрейн | §9, §12 |
+| P2-2 | Шаг «Оплата» — вызов оператора с подтверждением: магазин узнаёт время оплаты сразу, «билет» честно показывает этап «Оплачен» | §3.1, §4; ADR-0005 |
+| P2-3 | Тест AC-10 запускает оба запроса по общему барьеру, не менее 20 раундов | T-08 |
+| P3-1 | Демо-данные содержат восстановленное пополнение, согласованное с леджером; проверка истории — после сверки | T-08, T-10 |
+| P3-2 | «Баланс после» на телефоне переносится в карточку операции | T-09 |
+
+## Правки ведущего — сверх критика
+
+| Что | Почему |
+|---|---|
+| Условие зачисления `status <> 'CREDITED'` вместо `status = 'PROCESSING'`; переход «Не прошло → Зачислено» разрешён | Поздний успех после «Не прошло» иначе терял деньги покупателя |
+| Ссылка на оператора — `id` пополнения, а не ключ идемпотентности | Ключ идемпотентности уникален только в пределах покупателя |
+| Создание пополнения задним числом исключено | Запись всегда создаётся до регистрации у оператора; без записи неизвестен покупатель |
+| Из мока убраны batch-эндпоинт и флажки «магазин недоступен» и «обратный порядок» | Первое не нужно; второе заменяется остановкой магазина; третье — случайной задержкой и подписанными событиями в тесте |
+| Добавлен `POST /admin/payments/{ref}/redeliver` | Нужен флагманской проверке: доставить потерянный вебхук ещё раз |
+| Формат суммы — `$20,00`, как на утверждённом мокапе | План предлагал `$20.00`; интерфейс утверждён с запятой |
+| Оба приложения в интеграционных тестах запускаются в JVM теста; один Gradle-мультипроект | Сборка образов внутри тестов — минуты и нестабильность |
+| Версии перепроверены по документации Kotlin и Spring Boot | Архитектор и критик расходились в фактах |
+
+Закрытые вопросы плана — в `docs/DECISIONS.md`, раздел «Вопросы, закрытые при планировании».
+
+Мокапы исключены из коммита не только по правилу, но и локально: `design/mockups/` добавлен в
+`.git/info/exclude`. Сам репозиторий при этом не изменён.
+
+## Проверка диаграмм — ведущий
+
+Диаграммы Mermaid из `docs/architecture.md` и `docs/PLAN.md` прогнаны через Mermaid 11 в браузере:
+разбор и отрисовка каждой.
+
+    7 диаграмм, ошибок: 0
+    1 OK   docs/architecture.md — 2. Компоненты
+    2 OK   docs/architecture.md — 3.1 Пополнение: от суммы до зачисления по вебхуку
+    3 OK   docs/architecture.md — 3.2 Пропущенный вебхук → сверка → поздний вебхук
+    4 OK   docs/architecture.md — 3.3 Одновременные оплаты: ровно одна успешна (AC-10)
+    5 OK   docs/architecture.md — 3.4 Перезапуск посреди цикла сверки
+    6 OK   docs/architecture.md — 4. Состояния пополнения
+    7 OK   docs/PLAN.md — Порядок и параллельность
+
+Диаграммы 1 и 3–7 просмотрены на снимках: подписи читаются, ветвление `par` и потерянное сообщение
+отрисованы. До проверки из текста диаграмм убраны знаки `<` и `>`, которые Mermaid мог принять за
+разметку.
+
+## Утверждение и правка — пользователь (2026-12-24 01:00)
+
+> убери названия магазина меридиан, пусть это будет абстрактный магазин, без названия, по критериям,
+> плану и архитектуре - ок
+
+Утверждены: критерии (`docs/SPEC.md`), план (`docs/PLAN.md`), архитектура (`docs/architecture.md`),
+решения (`docs/adr/0001…0006`, `docs/DECISIONS.md`). Статусы в файлах переведены в «утверждено».
+
+Правка по замечанию — ведущий:
+
+- Название магазина убрано из `AGENTS.md`, `docs/SPEC.md`, `docs/architecture.md`; в мокапах всех
+  четырёх вариантов логотип заменён на знак без надписи, адреса стали `shop.example`, товар —
+  «Беспроводные наушники».
+- Корневой пакет в плане — `com.example.shop` вместо `meridian.shop`; для мока — `com.example.operatormock`.
+- Не тронуто: две строки в плане архитектора «как получен» выше — это история, действующий план в
+  `docs/PLAN.md`.
+
+Коммит: предложения «Add spec, architecture, decisions and task plan» осталось без ответа — рабочее
+дерево не тронуто, мокапы исключены локально.
+
+Следующий этап — реализация по `docs/PLAN.md`, начиная с этапа A.
+
+## Проверка команды перед реализацией — ведущий (2026-12-24 01:03)
+
+Профильный агент `dev-agents:backend-engineer` проверен коротким заданием: прочитать файл, создать
+файл, выполнить команду. В его сессии единственный инструмент — ответ координатору; чтения, записи и
+оболочки нет. Вместе с попыткой архитектора это значит, что все профильные роли команды в этом
+окружении не работают с файлами.
+
+Решение: вся команда запускается через универсального агента; роль, границы задачи и дисциплина
+передаются в задании. Отчёты агентов сохраняются ниже по этапам.
+
+Перед стартом в контракт добавлен `GET /api/customers` — список демо-покупателей для переключателя
+в шапке (`docs/architecture.md` §10, T-02).
+
+## Реализация, этап A — запуск (2026-12-24 01:20)
+
+Окружение ведущего перед стартом: JDK 21 (Temurin 21.0.7), 23, 17 установлены (сборки x86_64,
+платформа arm64); Gradle в системе нет — обёртку генерирует T-01 из официального дистрибутива;
+Docker 28.2.2, pnpm 12.18.0, Node 20.20.2 (Vite 8 требует не ниже 20.19 — подходит).
+
+Запущены параллельно два универсальных агента с заданиями ролей:
+
+| Задача | Роль | Результат | Ворота (запускает ведущий) |
+|---|---|---|---|
+| T-01 «Сборка и запуск» | devops-engineer | Gradle-мультипроект с обёрткой 8.14.x, каркасы двух приложений, `Makefile`, `compose.yaml`, образы, `web/nginx.conf` | `./gradlew check`, `make check`, `docker compose config -q`, `docker compose up -d --build postgres shop-api operator-mock` |
+| T-04 «Каркас интерфейса» | frontend-engineer | `web/`: Vite 8 + React 19 + TS strict, шапка по мокапу, маршруты-заглушки, клиент API, формат денег | `pnpm -C web install --frozen-lockfile && … check && … lint && … test && … build` |
+
+Общие правила в заданиях: прочитать `AGENTS.md`; только файлы своей задачи; ничего не коммитить;
+документы и мокапы — только для чтения; скачанные архивы распаковывать вне репозитория и ничего из
+них не запускать; «проверено» — только с выводом команды.
+
+Файлы задач не пересекаются, кроме границы `web/`: `nginx.conf` пишет T-01, остальные файлы — T-04.
+
