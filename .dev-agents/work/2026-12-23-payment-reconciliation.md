@@ -768,7 +768,7 @@ Sources: [Spring Boot 4.0 Release Notes](https://github.com/spring-projects/spri
 Перед стартом в контракт добавлен `GET /api/customers` — список демо-покупателей для переключателя
 в шапке (`docs/architecture.md` §10, T-02).
 
-## Реализация, этап A — запуск (2026-12-24 01:20)
+## Реализация, этап A — запуск (2026-12-24 01:04)
 
 Окружение ведущего перед стартом: JDK 21 (Temurin 21.0.7), 23, 17 установлены (сборки x86_64,
 платформа arm64); Gradle в системе нет — обёртку генерирует T-01 из официального дистрибутива;
@@ -786,4 +786,212 @@ Docker 28.2.2, pnpm 12.18.0, Node 20.20.2 (Vite 8 требует не ниже 2
 них не запускать; «проверено» — только с выводом команды.
 
 Файлы задач не пересекаются, кроме границы `web/`: `nginx.conf` пишет T-01, остальные файлы — T-04.
+
+## Коммит документов — ведущий (2026-12-24 01:15)
+
+> сделай начальный коммит и пр из тех файлов, что есть сейчас, с планами, архитектурой и тд
+
+Коммит `e852da7` «Add spec, architecture, decisions and task plan» в ветке
+`docs/spec-architecture-plan`, запрос на слияние №1 в `main`:
+<https://github.com/romanshpakovskiy/online-shop/pull/1>. История `main` не переписывалась.
+
+Состав — 12 файлов, 2110 строк, только документы: `AGENTS.md`, `docs/SPEC.md`, `docs/architecture.md`,
+`docs/PLAN.md`, `docs/DECISIONS.md`, `docs/adr/0001…0006`, этот журнал. Файлы в индекс добавлялись по
+явным путям: работы T-01 и T-04 в коммит не входят — на момент коммита агенты ещё не создали файлов.
+
+Проверено перед коммитом:
+
+    $ git check-ignore -v design/mockups/variant-4.html
+    .git/info/exclude:9:design/mockups/	design/mockups/variant-4.html
+    $ git diff --cached --stat | tail -1
+     12 files changed, 2110 insertions(+)
+    $ gh pr view 1 --json changedFiles,additions,deletions,commits
+    files=12 +2110 -0 | commits=1
+
+Поиск секретов по добавленным строкам нашёл только имя переменной `OPERATOR_WEBHOOK_SECRET` и формат
+заголовка подписи — значений нет.
+
+Рабочее дерево осталось в ветке `docs/spec-architecture-plan`: в ней продолжается реализация, пока
+запрос не принят.
+
+## T-04 «Каркас интерфейса» — отчёт инженера (2026-12-24 01:34)
+
+Сохранён целиком.
+
+### Изменения
+
+Все файлы созданы в `web/` (вне `web/` ничего не создавал и не менял; `web/nginx.conf` — файл T-01, не
+тронут):
+
+- **Сборка и конфигурация:** `web/package.json` (скрипты `dev`, `build` (`tsc -b && vite build`),
+  `check`, `lint` (`eslint .`), `test` (`vitest run`), `preview`), `web/vite.config.ts` (base `/`,
+  порт 5173, прокси `/api` → `http://localhost:8080`, конфиг vitest: jsdom), `web/tsconfig.json` +
+  `web/tsconfig.app.json` + `web/tsconfig.node.json` (strict, `tsc -b`), `web/eslint.config.js`,
+  `web/index.html` (lang ru), `web/pnpm-lock.yaml` (lockfile в репозитории).
+- **API:** `web/src/api/types.ts` — Customer, Account, Topup, Order, HistoryItem/HistoryPage,
+  ReconciliationRun, RestoredItem, форма ошибки `{code, message, details}`; `web/src/api/client.ts` —
+  базовый путь `/api`, `X-Customer-Id` из состояния покупателя, `Idempotency-Key`
+  (`crypto.randomUUID`, с явным ключом для безопасного повтора), `If-None-Match`/ETag для опроса §11,
+  единая обработка ошибок (`ApiError` со стабильным кодом; сеть — `NETWORK`).
+- **Деньги:** `web/src/lib/money.ts` — 2000 → `$20,00`, группировка ru-RU, минус U+2212,
+  `formatSignedMoney` для истории (+ тест `money.test.ts`).
+- **Состояние покупателя:** `web/src/state/customer.tsx` (провайдер: список из `GET /api/customers`,
+  выбор в localStorage `shop.customer-id`, баланс из `GET /api/account`, защита от устаревших ответов),
+  `web/src/state/customer-context.ts` (хук `useCustomer` для шапки).
+- **Представление:** `web/src/layout/Header.tsx` (знак без названия, навигация, плашка «Баланс $X» и
+  «+ $Y в обработке» только когда есть сумма в обработке), `web/src/layout/CustomerSwitcher.tsx`
+  (аватар с инициалами и выпадающий список, закрытие по Escape/клику вне, «Повторить» при сбое),
+  `web/src/layout/Steps.tsx` (шаги для T-09), `web/src/layout/icons.tsx` (набор `<symbol>` из мокапа),
+  `web/src/app/router.tsx` (все маршруты из задачи + 404), `web/src/pages/Placeholder.tsx`
+  (заглушки — одна страница с названием экрана), `web/src/main.tsx`.
+- **Стили:** `web/src/styles/theme.css` и `web/src/styles/header.css` — перенесены из
+  `design/mockups/variant-4.html` и `board.css`: переменные темы, шапка (`.top/.logo/nav/.bpill/.ava`),
+  шаги, карточка, кнопки, статусы `.pill`, иконки `.ic/.apple/.gg`, `.num`; мобильная версия — как в
+  мокапе (только знак и аватар, карточка и шаги сжаты).
+- **Тесты:** `web/src/lib/money.test.ts`, `web/src/api/client.test.ts` (8 тестов: базовый путь,
+  `X-Customer-Id`, ключ идемпотентности, ошибки с деталями, сеть, ETag/304),
+  `web/src/state/customer.test.tsx` (шапка с данными, «Баланс недоступен» при сбое API, переключение
+  покупателя с записью в localStorage), `web/src/test/setup.ts`.
+
+### Решения
+
+- **Версии:** react-router закреплён `^7.18.8` (актуальный уже 8.x, задача требует 7); vitest
+  `4.1.12`, а не 5.x — vitest 5 требует Node ≥22.19, на машине Node 20.20.2; jsdom `29` (30/31
+  требуют Node 22); TypeScript `~5.9.3`, а не 7.x — typescript-eslint 8.77 поддерживает TS <6.1.0;
+  ESLint 10 + typescript-eslint + react-hooks v7.
+- **React-хуки:** включён полный набор правил react-hooks v7, кроме двух правил компилятора
+  (`preserve-manual-memoization`, `set-state-in-effect`) с комментарием: React Compiler в проекте не
+  включён, асинхронная загрузка в эффекте при монтировании — осознанное решение. Провайдер при этом
+  проходит правила `refs`/`immutability`: изменяемый идентификатор покупателя вынесен в фабрику с
+  методами.
+- **Навигация:** «Баланс» ведёт на `/balance/top-up` (шаг 1 — главный экран пополнения по SPEC §5) и
+  подсвечивается на всех `/balance/*`; «Заказы» — `/orders` (подсвечивается на `/orders/*`).
+  Активность считается по префиксу пути.
+- **Тип `Account`** — `{customer, available_minor, pending_minor}` («покупатель» в §10 трактован как
+  объект Customer); `restored_30d` — `{count, amount_minor}` (мокап: «1 · $75,00»). Это гипотезы до
+  появления T-02/T-08 — см. открытые вопросы.
+- **Заглушки** лежат в `src/pages/Placeholder.tsx` и не занимают имена файлов T-09 (`TopupPage.tsx`
+  и т.д.); каталог — «не входит в задание», остальные — «экран появится в задаче T-09».
+- **Мобильная шапка** — строго по мокапу: навигация и плашка скрыты, остаются знак и аватар
+  (переключатель доступен через аватар).
+- Из стилей мокапа перенесено только перечисленное в задании (тема, шапка, шаги, карточка, кнопки,
+  статусы, иконки); стили самих экранов (поле суммы, превью, билет, история, панель нехватки) — в T-09,
+  они в его списке файлов.
+- Замечание по ходу: одна фоновая установка `pnpm install` случайно выполнилась в корне репозитория
+  (cwd сбрасывается между вызовами) — она оказалась no-op («Already up to date») на package.json T-01;
+  файлы корня мной не менялись.
+
+### Чем проверено
+
+Ворота — точной командой из задачи, всё зелёное (последний прогон, после финальной правки кода):
+
+    pnpm -C web install --frozen-lockfile && pnpm -C web check && pnpm -C web lint && pnpm -C web test && pnpm -C web build
+
+- `install --frozen-lockfile`: «Lockfile is up to date, resolution step is skipped / Done in 19ms».
+- `check` (`tsc -b`): без вывода — успешно.
+- `lint` (`eslint .`): без вывода — успешно.
+- `test`: `Test Files 3 passed (3) / Tests 19 passed (19)` — `src/api/client.test.ts (8)`,
+  `src/lib/money.test.ts (8)`, `src/state/customer.test.tsx (3)`.
+- `build`: `✓ 30 modules transformed` → `dist/index.html 0.41 kB`, `dist/assets/index-BGoRdFZT.css
+  5.38 kB`, `dist/assets/index-CQIhGvIM.js 266.40 kB`, `✓ built in 85ms`.
+
+Браузерная проверка через `pnpm -C web dev` (после проверки сервер остановлен):
+
+- Шапка и заглушки рендерятся: скриншоты десктопа (1280×800) и телефона (390×844) соответствуют
+  мокапу — знак без названия, навигация с активным «Баланс», аватар; на телефоне навигация и плашка
+  скрыты, как в `.ptop`.
+- При недоступном API: плашка показывает «Баланс недоступен», аватар «··», в переключателе — «Не
+  удалось загрузить список покупателей» и рабочая кнопка «Повторить»; приложение не падает. Все
+  маршруты (`/balance/top-up`, `/balance/top-up/86012`, `/balance/history`, `/orders`,
+  `/orders/1049/pay`, `/`, неизвестный адрес) дают свои заглушки.
+- Плашка с данными и переключение покупателя проверены с временным моком API на 8080 (контракт §10):
+  «Баланс $20,00» + «+ $50,00 в обработке», выбор Алисы меняет баланс на `$250,00`, `localStorage`
+  содержит `alice`, `X-Customer-Id` уходит в запрос. Мок после проверки остановлен, временные файлы
+  удалены.
+
+### Не проверено
+
+- Против реального `shop-api` (его ещё нет): happy path шапки проверен с кратковременным моком по
+  контракту §10; прокси `/api` → `localhost:8080` проверен только на отказ соединения и через мок.
+- Интеграция с `web/nginx.conf` и Docker-сборкой (T-01) — не моя зона, файл не трогал.
+- Мобильная вёрстка самих экранов T-09 (их ещё нет).
+
+### Открытые вопросы (что должен знать T-09)
+
+1. **Сверить типы с бэкендом.** Точная форма `Account` (вложен ли `customer`), перечень полей
+   `Topup`/`HistoryItem`, значения enum способа оплаты (`APPLE_PAY | GOOGLE_PAY | CARD`), перечень
+   статусов истории и форма `restored_30d` (объект `{count, amount_minor}` или число) — зафиксированы
+   как рабочая гипотеза в `src/api/types.ts`; после T-02/T-08 уточнить и там, и в тестах.
+2. **Идемпотентность пополнения:** чтобы повтор запроса был безопасным, T-09 обязан передавать в
+   `client.request('/topups', {method:'POST', idempotencyKey})` один и тот же ключ при повторах (по
+   умолчанию каждый POST получает новый UUID — это защита «от случая», не от ретрая).
+3. **Опрос статуса §11 готов:** `client.request('/topups/{id}', {ifNoneMatch: etag})` возвращает
+   `{status: 304, data: null, etag}` — использовать `result.etag` для следующего запроса.
+4. **Готовые части мокапа:** классы и компоненты `.steps` (`Steps`), карточки, кнопок, статусов
+   `.pill`, иконок (`Icon`, `SvgSymbols`) — переиспользовать; перенести из мокапа оставшиеся стили
+   экранов (`.amount`, `.preview`, `.tk-*`, `.stg`, `.ev*`, `.paym`, `.need` и их мобильные правила).
+5. **Формат денег:** `formatMoney`/`formatSignedMoney` уже дают `$20,00` / `+ $50,00` / `− $80,00`
+   (минус U+2212, разряды через обычный пробел) — тесты фиксируют.
+6. Навигация «Баланс» указывает на `/balance/top-up`; если по решению T-09 нужен другой целевой экран
+   истории — поменять один элемент в `NAV_ITEMS` в `web/src/layout/Header.tsx`.
+
+### Ворота — ведущий (2026-12-24 01:36)
+
+    $ pnpm -C web install --frozen-lockfile && pnpm -C web check && pnpm -C web lint && pnpm -C web test && pnpm -C web build
+    exit=0
+    Lockfile is up to date, resolution step is skipped
+    Done in 23ms using pnpm v12.18.0
+    $ tsc -b
+    $ eslint .
+    $ vitest run
+     ✓ src/api/client.test.ts (8 tests) 7ms
+     ✓ src/lib/money.test.ts (8 tests) 13ms
+     ✓ src/state/customer.test.tsx (3 tests) 124ms
+     Test Files  3 passed (3)
+          Tests  19 passed (19)
+    vite v8.4.5 building client environment for production...
+    ✓ 30 modules transformed.
+    dist/index.html                   0.41 kB │ gzip:  0.29 kB
+    dist/assets/index-BGoRdFZT.css    5.38 kB │ gzip:  1.77 kB
+    dist/assets/index-CQIhGvIM.js   266.40 kB │ gzip: 85.05 kB
+    ✓ built in 80ms
+
+Ведущий прочитал `package.json`, `client.ts`, `types.ts`, `money.ts`, `customer.tsx`, `Header.tsx`,
+`router.tsx`, `eslint.config.js`, `vite.config.ts`, `tsconfig.app.json`: замечаний, требующих
+правки, нет. Замечание на будущее для T-09: в `formatMoney` неразрывный пробел между разрядами
+заменён обычным — сумма вида `$1 234,56` может разорваться переносом строки; на `.num` нужен
+`white-space: nowrap`.
+
+Разбор открытого вопроса 1 — ведущий: `docs/architecture.md` §10 не задавал форму тел ответов, поэтому
+инженер принял рабочие гипотезы. Решение: форма тел ответов — типы `web/src/api/types.ts`, это записано
+в §10; сервер (T-02, T-05, T-07, T-08) отдаёт JSON по ним. Гипотезы сверены с моделью данных §5 и §8:
+полей, которых нет у таблиц, типы не требуют. Вопрос 2 уходит в задание T-09.
+
+Установка `pnpm install` в корне репозитория — случайность, описанная инженером: команда ничего не
+изменила. Наличие `package.json` и `pnpm-lock.yaml` в корне — файлы T-01, разбираются с его отчётом.
+
+Задача принята. Полная проверка шапки против настоящего `shop-api` и через `web/nginx.conf` — ворота
+этапа A после T-01 и T-02.
+
+### Мусор в корне и занятый порт — ведущий (2026-12-24 01:40)
+
+- В корне репозитория нашлись `package.json` (стандартная заготовка `pnpm init`: имя совпадает с именем
+  папки рабочей области, 250 байт) и пустой `pnpm-lock.yaml` (114 байт), оба созданы в 01:22:52 — во
+  время работы обоих агентов. Кто именно их создал, по времени не определить; T-01 не должна была
+  запускать `pnpm init`, а T-04 признала случайную установку в корне. Файлы никто не использует:
+  `Makefile` и `docker/Dockerfile.web` ссылаются только на `web/package.json`. Оба удалены; у T-01
+  запрошено подтверждение в отчёте.
+- Порт 8081 на машине занят контейнером другого проекта пользователя (`test-project-mock-operator-1`).
+  Контейнеры чужого проекта не трогать. В `compose.yaml` T-01 уже сделала порты настраиваемыми
+  (`OPERATOR_MOCK_PORT`), поэтому для локальной проверки ведущий и T-01 используют другой порт, а
+  пользователю нужно либо остановить тот проект, либо задать порт в `.env`.
+
+### T-09 «Экраны интерфейса по мокапу» — запуск (2026-12-24 01:41)
+
+План ставит T-09 после T-04 с замоканным API, поэтому задача запущена не дожидаясь бэкенда: дорожка C
+идёт параллельно с T-01, файлы не пересекаются (`web/nginx.conf` — файл T-01). Форма ответов для
+экранов — `web/src/api/types.ts`. В задание переданы выводы из отчёта T-04: один ключ идемпотентности
+на повтор запроса, готовый опрос с `ETag`, перенос стилей экранов, `white-space: nowrap` для сумм.
+Ворота: `pnpm -C web … check && lint && test && build` и прогон в браузере против временного мока API;
+прогон против настоящего сервиса — после T-08.
 
