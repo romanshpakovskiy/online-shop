@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11)
+Готово к слиянию: T-07 «Сверка» (запрос №10) · CI влит в `main` запросом №11
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -34,8 +34,8 @@
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
-T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят).
-Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11). В работе: T-10.
+T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят),
+CI и pre-merge проверки (запрос №11 принят). Готово к слиянию: T-07 «Сверка» (запрос №10). В работе: T-10.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -76,8 +76,9 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json`,
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json` и
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json` (санитизированы).
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json` и
+  `.dev-agents/sessions/2026-12-24-ci-github-actions.json` (санитизированы).
 
 ## Ход работы
 
@@ -120,6 +121,8 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
 | 24.12 15:34 | Запрос №9 под T-08 | `feat/t08-orders-history`, <https://github.com/romanshpakovskiy/online-shop/pull/9> |
 | 24.12 15:38 | T-07 реализована и проверена | 44 теста PASSED, ревью `request changes`, замечания исправлены |
 | 24.12 15:42 | Запрос №10 под T-07 | `feat/t07-reconciliation` (поверх T-08), <https://github.com/romanshpakovskiy/online-shop/pull/10> |
+| 24.12 15:47 | CI и pre-merge проверки | `.github/workflows/check.yml`, ADR-0007, `docs/CI.md`; `make check` зелёный |
+| 24.12 15:50 | Запрос №11 под CI | `ci/github-actions`, <https://github.com/romanshpakovskiy/online-shop/pull/11> |
 
 ## Мокапы — ведущий
 
@@ -1972,3 +1975,15 @@ $120,00`, переход на шаг 2, оплата и переход на би
   `main` после слияния CI проверит текущий `main`, а PR №10 и последующие получат workflow в своих
   ветках.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-ci-github-actions.json`.
+
+### CI: первая обкатка T-07 — ведущий (2026-12-24 16:00)
+
+PR №10 (T-07) и №12 (T-10) в GitHub Actions показали красный `check`: на Linux `Instant.now()` в
+`OperatorStubServer` (`markSucceeded`, `register`, `confirm`) отдаёт наносекунды, PostgreSQL
+`timestamptz` сохраняет микросекунды, и сравнение водяного знака с `operation.updatedAt` в
+`ReconciliationFlowTest > AC-06` падало (`ReconciliationFlowTest.kt:78`). Локально на macOS время
+уже было микросекундным, поэтому проблема не воспроизводилась.
+
+Исправлено в тестовой обвязке без ослабления проверок: `OperatorStubServer` обрезает время оператора
+до микросекунд (`Instant.now().truncatedTo(ChronoUnit.MICROS)`) — как `timestamptz`. Локальный
+`./gradlew :shop-api:check --rerun-tasks` — 59 тестов PASSED, `BUILD SUCCESSFUL in 32s`.
