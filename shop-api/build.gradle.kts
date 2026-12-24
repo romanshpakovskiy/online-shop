@@ -70,6 +70,14 @@ dependencies {
     "integrationTestImplementation"(project(":operator-mock"))
 }
 
+// Интеграционный source set собственного main-вывода не получает автоматически
+// (в отличие от test): оба приложения в JVM теста стартуют из классов и ресурсов
+// своих модулей — shop-api из main, operator-mock из зависимости выше.
+integrationTest.apply {
+    compileClasspath += sourceSets["main"].output
+    runtimeClasspath += sourceSets["main"].output
+}
+
 tasks.register<Test>("integrationTest") {
     group = "verification"
     description = "Интеграционные сценарии на настоящей PostgreSQL и настоящем моке оператора."
