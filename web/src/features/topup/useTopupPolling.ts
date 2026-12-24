@@ -11,18 +11,24 @@ import type { LoadStatus } from '../../state/customer-context';
 export type TopupPollingOptions = {
   /** Интервал опроса в миллисекундах; по умолчанию 1000. Для тестов можно уменьшить. */
   pollIntervalMs?: number;
+  /** Защитный таймаут ожидания ручной проверки; по умолчанию 30 секунд. */
+  checkTimeoutMs?: number;
 };
 
 export type TopupPollingResult = {
   topup: Topup | null;
   status: LoadStatus;
   error: ApiError | null;
-  refreshing: boolean;
-  /** «Проверить сейчас»: POST /api/topups/{id}/refresh и сразу обновить состояние. */
+  /** Идёт ожидание результата «Проверить сейчас»: один POST и ожидание терминального статуса. */
+  checking: boolean;
+  /** Таймаут ожидания истёк: показываем «Оператор ещё не подтвердил — проверим автоматически». */
+  checkTimedOut: boolean;
+  /** «Проверить сейчас»: один POST /api/topups/{id}/refresh и ожидание результата сверки. */
   refresh: () => Promise<void>;
 };
 
 const DEFAULT_POLL_INTERVAL_MS = 1000;
+const DEFAULT_CHECK_TIMEOUT_MS = 30_000;
 
 export function isTerminalTopup(topup: Topup): boolean {
   return topup.status === 'CREDITED' || topup.status === 'FAILED';
@@ -40,16 +46,52 @@ export function useTopupPolling(
   options: TopupPollingOptions = {},
 ): TopupPollingResult {
   const pollIntervalMs = options.pollIntervalMs ?? DEFAULT_POLL_INTERVAL_MS;
+  const checkTimeoutMs = options.checkTimeoutMs ?? DEFAULT_CHECK_TIMEOUT_MS;
   const { api, customer, customersStatus } = useCustomer();
   const customerId = customer?.id ?? null;
 
   const [topup, setTopup] = useState<Topup | null>(null);
   const [status, setStatus] = useState<LoadStatus>('loading');
   const [error, setError] = useState<ApiError | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
+  const [checkError, setCheckError] = useState<ApiError | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkTimedOut, setCheckTimedOut] = useState(false);
   const stopPollingRef = useRef<(() => void) | null>(null);
+  const checkActiveRef = useRef(false);
+  const checkTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearCheckTimeout = useCallback(() => {
+    if (checkTimeoutRef.current !== null) {
+      clearTimeout(checkTimeoutRef.current);
+      checkTimeoutRef.current = null;
+    }
+  }, []);
+
+  // Терминальный статус (из ручного refresh, опроса или вебхука) снимает ожидание.
+  useEffect(() => {
+    if (topup !== null && isTerminalTopup(topup)) {
+      checkActiveRef.current = false;
+      clearCheckTimeout();
+      setChecking(false);
+      setCheckTimedOut(false);
+      setCheckError(null);
+    }
+  }, [topup, clearCheckTimeout]);
+
+  useEffect(
+    () => () => {
+      checkActiveRef.current = false;
+      clearCheckTimeout();
+    },
+    [clearCheckTimeout],
+  );
 
   useEffect(() => {
+    checkActiveRef.current = false;
+    clearCheckTimeout();
+    setChecking(false);
+    setCheckTimedOut(false);
+    setCheckError(null);
     if (topupId === null) {
       setTopup(null);
       setStatus('error');
@@ -156,28 +198,48 @@ export function useTopupPolling(
         stopPollingRef.current = null;
       }
     };
-  }, [api, customerId, customersStatus, topupId, pollIntervalMs]);
+  }, [api, customerId, customersStatus, topupId, pollIntervalMs, clearCheckTimeout]);
 
   const refresh = useCallback(async () => {
-    if (topupId === null) {
-      return;
+    if (topupId === null || checkActiveRef.current) {
+      return; // один POST на проверку; повторные клики и POST раз в секунду не нужны
     }
-    setRefreshing(true);
+    checkActiveRef.current = true;
+    setChecking(true);
+    setCheckTimedOut(false);
+    setCheckError(null);
+    clearCheckTimeout();
+    checkTimeoutRef.current = setTimeout(() => {
+      checkTimeoutRef.current = null;
+      checkActiveRef.current = false;
+      setChecking(false);
+      setCheckTimedOut(true);
+    }, checkTimeoutMs);
     try {
       const next = await api.refreshTopup(topupId);
       setTopup(next);
       setError(null);
+      setCheckError(null);
       setStatus('ready');
       if (isTerminalTopup(next)) {
-        // Ручная проверка уже получила конечный статус — следующий GET не нужен.
+        // Ручная проверка уже получила конечный статус — ждать и опрашивать больше нечего.
         stopPollingRef.current?.();
+        checkActiveRef.current = false;
+        clearCheckTimeout();
+        setChecking(false);
+        setCheckTimedOut(false);
       }
+      // PROCESSING: спиннер остаётся, дальше работает существующий опрос раз в секунду.
     } catch (caught) {
-      setError(toApiError(caught));
-    } finally {
-      setRefreshing(false);
+      // Ошибку ручной проверки держим отдельно: фоновый опрос не должен стирать её
+      // через секунду, пока пользователь не увидит сообщение.
+      setCheckError(toApiError(caught));
+      checkActiveRef.current = false;
+      clearCheckTimeout();
+      setChecking(false);
+      setCheckTimedOut(false);
     }
-  }, [api, topupId]);
+  }, [api, topupId, checkTimeoutMs, clearCheckTimeout]);
 
-  return { topup, status, error, refreshing, refresh };
+  return { topup, status, error: checkError ?? error, checking, checkTimedOut, refresh };
 }

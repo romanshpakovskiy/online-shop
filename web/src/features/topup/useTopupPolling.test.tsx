@@ -38,14 +38,26 @@ function topupWith(overrides: Partial<Topup>): Topup {
   };
 }
 
-function Harness({ pollIntervalMs }: { pollIntervalMs: number }) {
-  const { topup, status, error, refresh } = useTopupPolling('86012', { pollIntervalMs });
+function Harness({
+  pollIntervalMs,
+  checkTimeoutMs = 30_000,
+}: {
+  pollIntervalMs: number;
+  checkTimeoutMs?: number;
+}) {
+  const { topup, status, error, checking, checkTimedOut, refresh } = useTopupPolling('86012', {
+    pollIntervalMs,
+    checkTimeoutMs,
+  });
   return (
     <div>
       <span data-testid="state">{topup === null ? status : topup.status}</span>
       <span data-testid="error">{error?.message ?? ''}</span>
+      <span data-testid="checking">{String(checking)}</span>
+      <span data-testid="timed-out">{String(checkTimedOut)}</span>
       <button
         type="button"
+        disabled={checking}
         onClick={() => {
           void refresh();
         }}
@@ -162,5 +174,164 @@ describe('опрос статуса пополнения', () => {
       setTimeout(resolve, 60);
     });
     expect(getTopupCalls()).toBe(callsAfterRefresh);
+  });
+
+  it('ручная проверка держит ожидание до терминального статуса и шлёт один POST', async () => {
+    let releaseCredit = false;
+    let refreshCalls = 0;
+    const processing = topupWith({});
+    const credited = topupWith({
+      status: 'CREDITED',
+      source: 'WEBHOOK',
+      credited_at: '2026-12-24T09:58:20Z',
+    });
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = String(input);
+      if (url.endsWith('/customers')) {
+        return Promise.resolve(jsonResponse(CUSTOMERS));
+      }
+      if (url.endsWith('/account')) {
+        return Promise.resolve(jsonResponse(ACCOUNT));
+      }
+      if (url === '/api/topups/86012') {
+        return Promise.resolve(
+          jsonResponse(releaseCredit ? credited : processing, 200, {
+            ETag: releaseCredit ? '"v2"' : '"v1"',
+          }),
+        );
+      }
+      if (url === '/api/topups/86012/refresh' && init?.method === 'POST') {
+        refreshCalls += 1;
+        return Promise.resolve(jsonResponse(processing));
+      }
+      return Promise.resolve(jsonResponse({ code: 'NOT_FOUND', message: 'not found' }, 404));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <CustomerProvider>
+        <Harness pollIntervalMs={15} />
+      </CustomerProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('state').textContent).toBe('PROCESSING');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить сейчас' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('checking').textContent).toBe('true');
+    });
+    expect(refreshCalls).toBe(1);
+    expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(true);
+
+    // Ответ POST — всё ещё PROCESSING: ожидание не снимается, опрос продолжается.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 40);
+    });
+    expect(screen.getByTestId('checking').textContent).toBe('true');
+    expect(refreshCalls).toBe(1);
+
+    releaseCredit = true;
+    expect(await screen.findByText('CREDITED')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByTestId('checking').textContent).toBe('false');
+    });
+    expect(refreshCalls).toBe(1);
+    expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('таймаут снимает ожидание и показывает, что проверим автоматически', async () => {
+    let refreshCalls = 0;
+    const processing = topupWith({});
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = String(input);
+      if (url.endsWith('/customers')) {
+        return Promise.resolve(jsonResponse(CUSTOMERS));
+      }
+      if (url.endsWith('/account')) {
+        return Promise.resolve(jsonResponse(ACCOUNT));
+      }
+      if (url === '/api/topups/86012') {
+        return Promise.resolve(jsonResponse(processing, 200, { ETag: '"v1"' }));
+      }
+      if (url === '/api/topups/86012/refresh' && init?.method === 'POST') {
+        refreshCalls += 1;
+        return Promise.resolve(jsonResponse(processing));
+      }
+      return Promise.resolve(jsonResponse({ code: 'NOT_FOUND', message: 'not found' }, 404));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <CustomerProvider>
+        <Harness pollIntervalMs={1000} checkTimeoutMs={30} />
+      </CustomerProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('state').textContent).toBe('PROCESSING');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить сейчас' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('checking').textContent).toBe('true');
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId('checking').textContent).toBe('false');
+      expect(screen.getByTestId('timed-out').textContent).toBe('true');
+    });
+    expect(refreshCalls).toBe(1);
+    expect((screen.getByRole('button') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('ошибка 503 снимает ожидание и показывает ошибку', async () => {
+    let refreshCalls = 0;
+    const processing = topupWith({});
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = String(input);
+      if (url.endsWith('/customers')) {
+        return Promise.resolve(jsonResponse(CUSTOMERS));
+      }
+      if (url.endsWith('/account')) {
+        return Promise.resolve(jsonResponse(ACCOUNT));
+      }
+      if (url === '/api/topups/86012') {
+        return Promise.resolve(jsonResponse(processing, 200, { ETag: '"v1"' }));
+      }
+      if (url === '/api/topups/86012/refresh' && init?.method === 'POST') {
+        refreshCalls += 1;
+        return Promise.resolve(
+          jsonResponse(
+            { code: 'OPERATOR_UNAVAILABLE', message: 'Платёжный оператор недоступен.' },
+            503,
+          ),
+        );
+      }
+      return Promise.resolve(jsonResponse({ code: 'NOT_FOUND', message: 'not found' }, 404));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(
+      <CustomerProvider>
+        <Harness pollIntervalMs={15} />
+      </CustomerProvider>,
+    );
+    await waitFor(() => {
+      expect(screen.getByTestId('state').textContent).toBe('PROCESSING');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить сейчас' }));
+    await waitFor(() => {
+      expect(screen.getByTestId('checking').textContent).toBe('false');
+    });
+    expect(refreshCalls).toBe(1);
+    expect(screen.getByTestId('error').textContent).toContain('оператор недоступен');
+    expect(screen.getByTestId('timed-out').textContent).toBe('false');
+
+    // Фоновый опрос прошёл и получил 200, но ошибка ручной проверки остаётся видимой.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 50);
+    });
+    expect(screen.getByTestId('error').textContent).toContain('оператор недоступен');
   });
 });
