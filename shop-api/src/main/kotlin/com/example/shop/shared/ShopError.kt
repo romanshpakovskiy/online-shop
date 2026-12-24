@@ -114,6 +114,14 @@ data class TopupAlreadyCompleted(val topupStatus: String) : ShopError {
     override val details: Map<String, Any?> = mapOf("status" to topupStatus)
 }
 
+/** Товар каталога не найден. */
+data class ProductNotFound(val productId: String) : ShopError {
+    override val code: String = "PRODUCT_NOT_FOUND"
+    override val status: HttpStatusCode = HttpStatus.NOT_FOUND
+    override val message: String = "Товар не найден."
+    override val details: Map<String, Any?> = mapOf("product_id" to productId)
+}
+
 /** Заказ не найден или принадлежит другому покупателю. */
 data class OrderNotFound(val orderId: String) : ShopError {
     override val code: String = "ORDER_NOT_FOUND"

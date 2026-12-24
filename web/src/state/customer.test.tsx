@@ -76,6 +76,7 @@ describe('Header и состояние покупателя', () => {
     expect(screen.getByRole('link', { name: 'Каталог' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Заказы' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Баланс' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'История' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Сменить покупателя/ })?.textContent).toContain('РС');
   });
 

@@ -370,6 +370,7 @@ PAID. Порядок блокировок везде один — счёт, за
 | `POST /api/topups/{id}/refresh` | 200: пополнение |
 | `GET /api/history?type=&from=&to=&limit=&cursor=` | 200: `available_minor`, `pending_minor`, `restored_30d`, операции с `balance_after_minor` и пометкой `restored` |
 | `GET /api/orders`, `GET /api/orders/{id}` | 200 |
+| `POST /api/orders` | 201: новый неоплаченный заказ из товара каталога `{\"product_id\":\"1\"}`; 404 `PRODUCT_NOT_FOUND` |
 | `POST /api/orders/{id}/payment` + `Idempotency-Key` | 201: заказ оплачен; повтор ключа — 200 тот же результат; 409 `INSUFFICIENT_FUNDS` с `missing_minor`; 409 `ORDER_ALREADY_PAID` |
 | `GET /api/reconciliation/runs?limit=` | 200: журнал сверки |
 | `GET /api/reconciliation/restored?from=&to=` | 200: восстановленные операции с номером цикла и временем |
