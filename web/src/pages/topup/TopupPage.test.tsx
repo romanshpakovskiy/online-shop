@@ -54,6 +54,30 @@ afterEach(() => {
 });
 
 describe('Пополнение баланса', () => {
+  it('невалидная сумма 1–4 подсвечивает поле, не применяя общий класс .err', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL): Promise<Response> => {
+      const url = String(input);
+      if (url.endsWith('/customers')) {
+        return Promise.resolve(jsonResponse(CUSTOMERS));
+      }
+      if (url.endsWith('/account')) {
+        return Promise.resolve(jsonResponse(ACCOUNT));
+      }
+      return Promise.resolve(jsonResponse({ code: 'NOT_FOUND', message: 'not found' }, 404));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderTopup();
+
+    const input = await screen.findByRole('textbox', { name: /Сумма пополнения/ });
+    fireEvent.change(input, { target: { value: '4' } });
+
+    expect(screen.getByText('Минимальная сумма — $5,00.')).toBeTruthy();
+    const amountBox = document.querySelector('.amount') as HTMLElement;
+    expect(amountBox.className).toContain('invalid');
+    expect(amountBox.classList.contains('err')).toBe(false);
+  });
+
   it('шаг 1 показывает превью «После подтверждения» и ведёт на шаг оплаты', async () => {
     const fetchMock = vi.fn((input: RequestInfo | URL): Promise<Response> => {
       const url = String(input);
@@ -70,17 +94,17 @@ describe('Пополнение баланса', () => {
     renderTopup();
 
     expect(await screen.findByText('$120,00')).toBeTruthy();
-    expect(screen.getByText('Доступно $20,00')).toBeTruthy();
-    expect(screen.getByText('В обработке $50,00')).toBeTruthy();
+    expect(screen.getByText('Сейчас на балансе')).toBeTruthy();
     expect(screen.getByText('После подтверждения')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Перейти к оплате · $50,00' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Перейти к пополнению · $50,00' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: '$100' }));
     expect(screen.getByText('$170,00')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Перейти к оплате · $100,00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Перейти к пополнению · $100,00' }));
 
-    expect(await screen.findByRole('heading', { name: 'Оплата' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Оплатить · $100,00' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Пополнение' })).toBeTruthy();
+    expect(screen.getByText('Проверьте сумму и способ')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Пополнить · $100,00' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Назад' })).toBeTruthy();
   });
 
@@ -99,7 +123,7 @@ describe('Пополнение баланса', () => {
 
     renderTopup('/balance/top-up?amount=6000');
 
-    expect(await screen.findByRole('button', { name: 'Перейти к оплате · $60,00' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Перейти к пополнению · $60,00' })).toBeTruthy();
     expect(await screen.findByText('$130,00')).toBeTruthy();
   });
 
@@ -118,7 +142,7 @@ describe('Пополнение баланса', () => {
 
     renderTopup('/balance/top-up?amount=300');
 
-    expect(await screen.findByRole('button', { name: 'Перейти к оплате · $5,00' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Перейти к пополнению · $5,00' })).toBeTruthy();
     expect(screen.getByDisplayValue('5')).toBeTruthy();
   });
 
@@ -157,11 +181,11 @@ describe('Пополнение баланса', () => {
 
     renderTopup();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Перейти к оплате · $50,00' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Оплатить · $50,00' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Перейти к пополнению · $50,00' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Пополнить · $50,00' }));
 
     expect(await screen.findByText('Платёжный оператор недоступен')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Оплатить · $50,00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Пополнить · $50,00' }));
 
     expect(await screen.findByText('Экран билета')).toBeTruthy();
     expect(confirmCalls).toBe(2);
@@ -206,10 +230,10 @@ describe('Пополнение баланса', () => {
 
     renderTopup();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Перейти к оплате · $50,00' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Оплатить · $50,00' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Перейти к пополнению · $50,00' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Пополнить · $50,00' }));
     expect(await screen.findByText('Сервис недоступен')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Оплатить · $50,00' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Пополнить · $50,00' }));
 
     expect(await screen.findByText('Экран билета')).toBeTruthy();
     await waitFor(() => {

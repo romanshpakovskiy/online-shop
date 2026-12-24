@@ -124,16 +124,10 @@ export function OrdersPage() {
                   </div>
                   <b className="num">{formatMoney(order.total_minor)}</b>
                   <div className="ba order-action">
-                    {order.status === 'NEW' ? (
+                    {order.status === 'NEW' && (
                       <Link className="btn sec btn-small" to={`/orders/${order.id}/pay`}>
                         Оплатить
                       </Link>
-                    ) : (
-                      <span className="order-paid">
-                        {order.paid_at === null
-                          ? 'Оплачен'
-                          : `Оплачен ${formatEventTime(order.paid_at)}`}
-                      </span>
                     )}
                   </div>
                 </article>

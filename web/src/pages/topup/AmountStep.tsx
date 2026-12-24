@@ -83,9 +83,6 @@ export function AmountStep({
   const available = account?.available_minor ?? 0;
   const pending = account?.pending_minor ?? 0;
   const projected = available + pending + amountForPreview;
-  const barTotal = Math.max(1, projected);
-  const availablePercent = (available / barTotal) * 100;
-  const pendingPercent = (pending / barTotal) * 100;
 
   return (
     <section className="card">
@@ -101,7 +98,7 @@ export function AmountStep({
               · от {formatMoney(MIN_TOPUP_MINOR)} до {formatMoney(MAX_TOPUP_MINOR)}
             </span>
           </div>
-          <div className={error === null ? 'amount' : 'amount err'}>
+          <div className={error === null ? 'amount' : 'amount invalid'}>
             <span aria-hidden="true">$</span>
             <input
               className="num"
@@ -140,8 +137,8 @@ export function AmountStep({
               );
             })}
           </div>
-          <div className="label mt-lg">Способ оплаты</div>
-          <div className="methods" role="radiogroup" aria-label="Способ оплаты">
+          <div className="label mt-lg">Способ пополнения</div>
+          <div className="methods" role="radiogroup" aria-label="Способ пополнения">
             {METHOD_OPTIONS.map((option) => {
               const active = method === option.value;
               return (
@@ -165,18 +162,23 @@ export function AmountStep({
         </div>
 
         <div className="preview">
-          <div className="k">Сейчас на балансе</div>
           {accountStatus === 'loading' && (
             <>
-              <div className="v num" aria-busy="true">
-                …
+              <div className="preview-line">
+                <span className="k">Сейчас на балансе</span>
+                <b className="v num" aria-busy="true">
+                  …
+                </b>
               </div>
               <p className="mut mt">Загружаем баланс…</p>
             </>
           )}
           {accountStatus === 'error' && (
             <>
-              <div className="v">Баланс недоступен</div>
+              <div className="preview-line">
+                <span className="k">Сейчас на балансе</span>
+                <b className="v">Баланс недоступен</b>
+              </div>
               <p className="mut mt">Не удалось загрузить баланс.</p>
               <button
                 type="button"
@@ -191,23 +193,13 @@ export function AmountStep({
           )}
           {accountStatus === 'ready' && account !== null && (
             <>
-              <div className="v num">{formatMoney(account.available_minor)}</div>
-              <div className="barv" aria-hidden="true">
-                <i style={{ width: `${availablePercent}%` }} />
-                <em style={{ width: `${pendingPercent}%` }} />
+              <div className="preview-line">
+                <span className="k">Сейчас на балансе</span>
+                <b className="v num">{formatMoney(account.available_minor)}</b>
               </div>
-              <div className="lbl">
-                <span className="num">Доступно {formatMoney(account.available_minor)}</span>
-                <span className="num">В обработке {formatMoney(account.pending_minor)}</span>
-              </div>
-              <div className="to">
-                После подтверждения
-                <b className="num">{formatMoney(projected)}</b>
-                <span>
-                  {account.pending_minor > 0
-                    ? 'с учётом суммы в обработке'
-                    : 'после зачисления пополнения'}
-                </span>
+              <div className="preview-line">
+                <span className="k">После подтверждения</span>
+                <b className="v num">{formatMoney(projected)}</b>
               </div>
             </>
           )}
@@ -219,7 +211,7 @@ export function AmountStep({
         disabled={!valid}
         onClick={onNext}
       >
-        Перейти к оплате · {formatMoney(valid ? amountMinor : 0)}
+        Перейти к пополнению · {formatMoney(valid ? amountMinor : 0)}
       </button>
     </section>
   );

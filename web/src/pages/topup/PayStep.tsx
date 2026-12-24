@@ -88,17 +88,15 @@ export function PayStep({ amountMinor, method, onBack }: PayStepProps) {
   return (
     <section className="card">
       <div className="chead">
-        <h2>Оплата</h2>
+        <h2>Пополнение</h2>
         <span className="mut">Шаг 2 из 3</span>
       </div>
-      <p className="mut mt">
-        Проверьте сумму и способ. В демо оплата подтверждается сразу, без реального списания.
-      </p>
+      <p className="mut mt">Проверьте сумму и способ</p>
       <div className="preview pay-summary">
         <div className="k">Сумма пополнения</div>
         <div className="v num">{formatMoney(amountMinor)}</div>
         <div className="lbl">
-          <span>Способ оплаты</span>
+          <span>Способ пополнения</span>
           <span>{paymentMethodLabel(method)}</span>
         </div>
       </div>
@@ -117,7 +115,7 @@ export function PayStep({ amountMinor, method, onBack }: PayStepProps) {
             void handlePay();
           }}
         >
-          {submitting ? 'Оплачиваем…' : `Оплатить · ${formatMoney(amountMinor)}`}
+          {submitting ? 'Пополняем…' : `Пополнить · ${formatMoney(amountMinor)}`}
         </button>
         <button type="button" className="btn sec" disabled={submitting} onClick={onBack}>
           Назад

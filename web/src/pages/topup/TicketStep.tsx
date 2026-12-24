@@ -260,24 +260,26 @@ export function TicketStep({ topupId, pollIntervalMs, checkTimeoutMs }: TicketSt
           <Link className="btn pri" to="/">
             Вернуться в магазин
           </Link>
-          <button
-            type="button"
-            className="btn sec"
-            disabled={checking}
-            aria-busy={checking}
-            onClick={() => {
-              void refresh();
-            }}
-          >
-            {checking ? (
-              <>
-                <span className="spinner" aria-hidden="true" />
-                Проверяем…
-              </>
-            ) : (
-              'Проверить сейчас'
-            )}
-          </button>
+          {topup.status !== 'CREDITED' && (
+            <button
+              type="button"
+              className="btn sec"
+              disabled={checking}
+              aria-busy={checking}
+              onClick={() => {
+                void refresh();
+              }}
+            >
+              {checking ? (
+                <>
+                  <span className="spinner" aria-hidden="true" />
+                  Проверяем…
+                </>
+              ) : (
+                'Проверить сейчас'
+              )}
+            </button>
+          )}
         </div>
         {checkTimedOut && isProcessing && (
           <p className="check-note" role="status">
