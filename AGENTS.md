@@ -37,6 +37,8 @@ Spring Boot-сервисов, проверку типов, линтер и те�
 | Решения и допущения | `docs/adr/NNNN-название.md`, индекс — `docs/DECISIONS.md` |
 | План задач | `docs/PLAN.md` |
 | Критерий → тест | `docs/TRACEABILITY.md` |
+| Сценарии проверки функциональности | `docs/SCENARIOS.md` |
+| Запуск и обзор | `README.md` |
 | Рабочие журналы | `.dev-agents/work/ГГГГ-ММ-ДД-название.md` |
 | Код | `shop-api/`, `operator-mock/`, `web/` |
 | Мокапы интерфейса | `design/mockups/` — локальный справочник, не коммитится |
@@ -69,5 +71,7 @@ Spring Boot-сервисов, проверку типов, линтер и те�
   одновременность запускает запросы по общему барьеру.
 - **Интерфейс** — вариант 4 «Платёжный тикет» (`docs/SPEC.md`, §5). Мокап в `design/mockups/` —
   локальный справочник, в репозиторий не коммитится.
-- **Команды.** `make check` — проверка, `make up` — демо, `make demo-*` — сценарии. Задачи — в
-  `docs/PLAN.md`, решения — в `docs/architecture.md` и `docs/DECISIONS.md`.
+- **Команды.** `make check` — проверка, `make up` — демо, `make demo-reconcile` — сверка при
+  выключенной и включённой потере вебхуков и поздний повтор, `make demo-concurrent` — две
+  одновременные оплаты (нужен свежий стенд). Задачи — в `docs/PLAN.md`, решения — в
+  `docs/architecture.md` и `docs/DECISIONS.md`, ручные сценарии — в `docs/SCENARIOS.md`.
