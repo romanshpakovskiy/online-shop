@@ -1,0 +1,5 @@
+# Профиль demo (compose, make up): к обычным миграциям добавляется демо-данные (T-08).
+# Без профиля demo каталог db/seed не читается, и тесты/обычный запуск остаются без демо-строк.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

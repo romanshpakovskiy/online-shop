@@ -114,6 +114,50 @@ data class TopupAlreadyCompleted(val topupStatus: String) : ShopError {
     override val details: Map<String, Any?> = mapOf("status" to topupStatus)
 }
 
+/** Заказ не найден или принадлежит другому покупателю. */
+data class OrderNotFound(val orderId: String) : ShopError {
+    override val code: String = "ORDER_NOT_FOUND"
+    override val status: HttpStatusCode = HttpStatus.NOT_FOUND
+    override val message: String = "Заказ не найден."
+    override val details: Map<String, Any?> = mapOf("order_id" to orderId)
+}
+
+/** Заказ уже оплачен: повтор с другим ключом не списывает деньги. */
+data class OrderAlreadyPaid(val orderId: String) : ShopError {
+    override val code: String = "ORDER_ALREADY_PAID"
+    override val status: HttpStatusCode = HttpStatus.CONFLICT
+    override val message: String = "Заказ уже оплачен."
+    override val details: Map<String, Any?> = mapOf("order_id" to orderId)
+}
+
+/**
+ * Недостаточно средств для оплаты заказа (AC-11): `missing_minor` — стоимость заказа
+ * минус доступный баланс; пополнения в обработке доступными не считаются.
+ */
+data class InsufficientFunds(
+    val orderId: String,
+    val missingMinor: Long,
+    val availableMinor: Long,
+    val totalMinor: Long,
+) : ShopError {
+    override val code: String = "INSUFFICIENT_FUNDS"
+    override val status: HttpStatusCode = HttpStatus.CONFLICT
+    override val message: String = "Недостаточно средств."
+    override val details: Map<String, Any?> = mapOf(
+        "order_id" to orderId,
+        "missing_minor" to missingMinor,
+        "available_minor" to availableMinor,
+        "total_minor" to totalMinor,
+    )
+}
+
+/** Тот же ключ идемпотентности использован для оплаты другого заказа. */
+data object OrderIdempotencyKeyReused : ShopError {
+    override val code: String = "IDEMPOTENCY_KEY_REUSED"
+    override val status: HttpStatusCode = HttpStatus.CONFLICT
+    override val message: String = "Ключ идемпотентности уже использован с другим заказом."
+}
+
 /** Подпись `X-Operator-Signature` отсутствует или не сходится с телом. */
 data object WebhookSignatureInvalid : ShopError {
     override val code: String = "INVALID_SIGNATURE"
