@@ -7,6 +7,9 @@ Thumbs.db
 .vscode/
 *.swp
 
+# OpenCode plugin (dev-agents)
+.opencode/
+
 # Environment
 .env
 .env.*
