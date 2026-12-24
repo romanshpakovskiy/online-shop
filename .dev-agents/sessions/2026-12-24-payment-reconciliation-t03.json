@@ -1,0 +1,3951 @@
+{
+  "info": {
+    "id": "ses_d5837b0c1ffdFnvY5PmPxoBL5K",
+    "projectID": "4e246494528d28dfe99630b4d6a67bc8545840de",
+    "agent": "build",
+    "model": {
+      "id": "deepseek-v4.1-flash-fast",
+      "providerID": "opencode-go",
+      "variant": "default"
+    },
+    "cost": 0,
+    "tokens": {
+      "input": 301010,
+      "output": 13157,
+      "reasoning": 9361,
+      "cache": {
+        "read": 2321280,
+        "write": 0
+      }
+    },
+    "outcome": "succeeded",
+    "time": {
+      "created": 1798111252308,
+      "updated": 1798111695272,
+      "busy": 1798111516840,
+      "idle": 1798111340244,
+      "viewed": 1798111340244
+    },
+    "title": "[redacted:session-title:ses_d5837b0c1ffdFnvY5PmPxoBL5K]",
+    "permissions": [
+      {
+        "action": "browser",
+        "resource": "*",
+        "effect": "allow"
+      },
+      {
+        "action": "skill",
+        "resource": "browser",
+        "effect": "allow"
+      }
+    ],
+    "location": {
+      "directory": "/[redacted:session-directory:ses_d5837b0c1ffdFnvY5PmPxoBL5K]"
+    }
+  },
+  "messages": [
+    {
+      "id": "msg_2a7c84f3e001MxIT7y0spUIB6g",
+      "metadata": {
+        "redacted": "message-metadata:msg_2a7c84f3e001MxIT7y0spUIB6g"
+      },
+      "time": {
+        "created": 1798111252372
+      },
+      "text": "[redacted:text:msg_2a7c84f3e001MxIT7y0spUIB6g]",
+      "type": "user"
+    },
+    {
+      "id": "msg_2a7c84fa0001RuZIsPRUx204GA",
+      "time": {
+        "created": 1798111252387,
+        "streamed": 1798111258741,
+        "completed": 1798111258778
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c84fa0001RuZIsPRUx204GA]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c84fa0001RuZIsPRUx204GA"
+          },
+          "time": {
+            "created": 1798111258599,
+            "completed": 1798111258717
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_3e99595b82294e94a66a4e8c",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c84fa0001RuZIsPRUx204GA"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c84fa0001RuZIsPRUx204GA]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c84fa0001RuZIsPRUx204GA"
+            }
+          },
+          "time": {
+            "created": 1798111258613,
+            "ran": 1798111258725,
+            "completed": 1798111258765
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cab92f01135a4c5eb06a119c",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c84fa0001RuZIsPRUx204GA"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c84fa0001RuZIsPRUx204GA]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c84fa0001RuZIsPRUx204GA"
+            }
+          },
+          "time": {
+            "created": 1798111258659,
+            "ran": 1798111258732,
+            "completed": 1798111258761
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "end": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 6104,
+        "output": 134,
+        "reasoning": 65,
+        "cache": {
+          "read": 2304,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c8689f00107NSYFocKcGEX6",
+      "time": {
+        "created": 1798111258786,
+        "streamed": 1798111260567,
+        "completed": 1798111260603
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c8689f00107NSYFocKcGEX6]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c8689f00107NSYFocKcGEX6"
+          },
+          "time": {
+            "created": 1798111259440,
+            "completed": 1798111260533
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b5fb57a95085498ea3a6a0ec",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c8689f00107NSYFocKcGEX6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c8689f00107NSYFocKcGEX6]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c8689f00107NSYFocKcGEX6"
+            }
+          },
+          "time": {
+            "created": 1798111259488,
+            "ran": 1798111260547,
+            "completed": 1798111260588
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c1f24da4944b4b6093822759",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c8689f00107NSYFocKcGEX6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c8689f00107NSYFocKcGEX6]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c8689f00107NSYFocKcGEX6"
+            }
+          },
+          "time": {
+            "created": 1798111259594,
+            "ran": 1798111260559,
+            "completed": 1798111260584
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "end": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2184,
+        "output": 183,
+        "reasoning": 31,
+        "cache": {
+          "read": 8576,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c86fc10011faRC0Mn3R4yr6",
+      "time": {
+        "created": 1798111260612,
+        "streamed": 1798111261681,
+        "completed": 1798111261761
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c86fc10011faRC0Mn3R4yr6]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c86fc10011faRC0Mn3R4yr6"
+          },
+          "time": {
+            "created": 1798111261526,
+            "completed": 1798111261671
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_6398e6c33caf4892bb9d2297",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c86fc10011faRC0Mn3R4yr6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c86fc10011faRC0Mn3R4yr6]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c86fc10011faRC0Mn3R4yr6"
+            }
+          },
+          "time": {
+            "created": 1798111261536,
+            "ran": 1798111261675,
+            "completed": 1798111261695
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_063487bd5a7e41c6a582fe77",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c86fc10011faRC0Mn3R4yr6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c86fc10011faRC0Mn3R4yr6]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c86fc10011faRC0Mn3R4yr6"
+            }
+          },
+          "time": {
+            "created": 1798111261582,
+            "ran": 1798111261677,
+            "completed": 1798111261752
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "end": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 13843,
+        "output": 168,
+        "reasoning": 29,
+        "cache": {
+          "read": 512,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c87446001jvxLzp43D49D4o",
+      "time": {
+        "created": 1798111261768,
+        "streamed": 1798111262598,
+        "completed": 1798111262754
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c87446001jvxLzp43D49D4o]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c87446001jvxLzp43D49D4o"
+          },
+          "time": {
+            "created": 1798111262307,
+            "completed": 1798111262591
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_d285ef3584bf4a83b9ba9e06",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c87446001jvxLzp43D49D4o"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c87446001jvxLzp43D49D4o]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c87446001jvxLzp43D49D4o"
+            }
+          },
+          "time": {
+            "created": 1798111262492,
+            "ran": 1798111262597,
+            "completed": 1798111262714
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "533514b5946f0f187a0918da0aabb08c02ce625e",
+        "end": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "files": [
+          ".opencode/plugins/dev-agents"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1119,
+        "output": 100,
+        "reasoning": 106,
+        "cache": {
+          "read": 14464,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c87828001y4uF7xLxAWSZOn",
+      "time": {
+        "created": 1798111262762,
+        "streamed": 1798111263774,
+        "completed": 1798111263857
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c87828001y4uF7xLxAWSZOn]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c87828001y4uF7xLxAWSZOn"
+          },
+          "time": {
+            "created": 1798111263347,
+            "completed": 1798111263771
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cdaa71eb99df473fb1ddc0d4",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c87828001y4uF7xLxAWSZOn"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c87828001y4uF7xLxAWSZOn]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c87828001y4uF7xLxAWSZOn]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c87828001y4uF7xLxAWSZOn"
+            }
+          },
+          "time": {
+            "created": 1798111263613,
+            "ran": 1798111263773,
+            "completed": 1798111263848
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "end": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 215,
+        "output": 152,
+        "reasoning": 28,
+        "cache": {
+          "read": 15744,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c87c7b001D4z7nCveirR714",
+      "metadata": {
+        "redacted": "message-metadata:msg_2a7c87c7b001D4z7nCveirR714"
+      },
+      "time": {
+        "created": 1798111263867
+      },
+      "type": "system",
+      "text": "[redacted:system:msg_2a7c87c7b001D4z7nCveirR714]",
+      "description": "Instructions updated: core/skill-guidance"
+    },
+    {
+      "id": "msg_2a7c87c7e001ByM4rAgXXohOlw",
+      "time": {
+        "created": 1798111263872,
+        "streamed": 1798111264892,
+        "completed": 1798111264930
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c87c7e001ByM4rAgXXohOlw]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c87c7e001ByM4rAgXXohOlw"
+          },
+          "time": {
+            "created": 1798111264828,
+            "completed": 1798111264883
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c073e394a1fa410e92faaa65",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c87c7e001ByM4rAgXXohOlw"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c87c7e001ByM4rAgXXohOlw]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c87c7e001ByM4rAgXXohOlw"
+            }
+          },
+          "time": {
+            "created": 1798111264837,
+            "ran": 1798111264890,
+            "completed": 1798111264914
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "end": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 10405,
+        "output": 70,
+        "reasoning": 57,
+        "cache": {
+          "read": 7168,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c880a8001LVdaWC1Sk1Y2i2",
+      "time": {
+        "created": 1798111264938,
+        "streamed": 1798111265869,
+        "completed": 1798111265952
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c880a8001LVdaWC1Sk1Y2i2]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c880a8001LVdaWC1Sk1Y2i2"
+          },
+          "time": {
+            "created": 1798111265860,
+            "completed": 1798111265866
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_fe8e6e5e343c4b209d0d3c39",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c880a8001LVdaWC1Sk1Y2i2"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c880a8001LVdaWC1Sk1Y2i2]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c880a8001LVdaWC1Sk1Y2i2"
+            }
+          },
+          "time": {
+            "created": 1798111265863,
+            "ran": 1798111265868,
+            "completed": 1798111265942
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "end": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 58,
+        "output": 129,
+        "reasoning": 25,
+        "cache": {
+          "read": 17664,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c884a4001lI76CN3HElD4T6",
+      "time": {
+        "created": 1798111265958,
+        "streamed": 1798111267750,
+        "completed": 1798111267774
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c884a4001lI76CN3HElD4T6]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c884a4001lI76CN3HElD4T6"
+          },
+          "time": {
+            "created": 1798111266853,
+            "completed": 1798111267744
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2a7c884a4001lI76CN3HElD4T6]"
+        }
+      ],
+      "snapshot": {
+        "start": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "end": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 10721,
+        "output": 291,
+        "reasoning": 78,
+        "cache": {
+          "read": 7168,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c88bc2001Kl5LRgE3lw0iwJ",
+      "time": {
+        "created": 1798111267778
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "msg_2a7c99c7000136WBEJwUUXLrMm",
+      "time": {
+        "created": 1798111337617
+      },
+      "text": "[redacted:text:msg_2a7c99c7000136WBEJwUUXLrMm]",
+      "type": "user"
+    },
+    {
+      "id": "msg_2a7c99c99001awjR8QddtcAxln",
+      "time": {
+        "created": 1798111337630,
+        "streamed": 1798111338417,
+        "completed": 1798111338475
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c99c99001awjR8QddtcAxln]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c99c99001awjR8QddtcAxln"
+          },
+          "time": {
+            "created": 1798111338395,
+            "completed": 1798111338408
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_463e512b17b94c438b0009ef",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c99c99001awjR8QddtcAxln"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c99c99001awjR8QddtcAxln]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c99c99001awjR8QddtcAxln"
+            }
+          },
+          "time": {
+            "created": 1798111338403,
+            "ran": 1798111338415,
+            "completed": 1798111338425
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "6d96b997605da642ffdba65a2c5618e0c4f464d2",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": [
+          ".gitignore"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 99,
+        "output": 127,
+        "reasoning": 15,
+        "cache": {
+          "read": 18176,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c99ff0001BrG9Q0kF7eTL5n",
+      "time": {
+        "created": 1798111338482,
+        "streamed": 1798111339198,
+        "completed": 1798111339276
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "tool",
+          "id": "call_994d3e6b15464e959c4c445a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7c99ff0001BrG9Q0kF7eTL5n"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7c99ff0001BrG9Q0kF7eTL5n]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7c99ff0001BrG9Q0kF7eTL5n"
+            }
+          },
+          "time": {
+            "created": 1798111339092,
+            "ran": 1798111339193,
+            "completed": 1798111339265
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 131,
+        "output": 74,
+        "reasoning": 0,
+        "cache": {
+          "read": 18304,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c9a31100112fG0Eloscsyma",
+      "time": {
+        "created": 1798111339284,
+        "streamed": 1798111340223,
+        "completed": 1798111340241
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7c9a31100112fG0Eloscsyma]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7c9a31100112fG0Eloscsyma"
+          },
+          "time": {
+            "created": 1798111340195,
+            "completed": 1798111340216
+          }
+        },
+        {
+          "type": "text",
+          "text": "[redacted:text:msg_2a7c9a31100112fG0Eloscsyma]"
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "stop",
+      "rawFinish": "stop",
+      "cost": 0,
+      "tokens": {
+        "input": 416,
+        "output": 70,
+        "reasoning": 19,
+        "cache": {
+          "read": 18432,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7c9a6d4001xa3OaIplLAgM1O",
+      "time": {
+        "created": 1798111340244
+      },
+      "type": "idle",
+      "outcome": "succeeded"
+    },
+    {
+      "id": "msg_2a7cc588d001RgZKCviuFth3GI",
+      "time": {
+        "created": 1798111516854
+      },
+      "text": "[redacted:text:msg_2a7cc588d001RgZKCviuFth3GI]",
+      "type": "user"
+    },
+    {
+      "id": "msg_2a7cc58c0001TvoDKJZ2QiJUuM",
+      "time": {
+        "created": 1798111516869,
+        "streamed": 1798111518343,
+        "completed": 1798111518425
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc58c0001TvoDKJZ2QiJUuM]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+          },
+          "time": {
+            "created": 1798111517770,
+            "completed": 1798111518317
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_f630a85f803344038c3d7955",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc58c0001TvoDKJZ2QiJUuM]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            }
+          },
+          "time": {
+            "created": 1798111517842,
+            "ran": 1798111518325,
+            "completed": 1798111518412
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_932fb9bbebe946799494afeb",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc58c0001TvoDKJZ2QiJUuM]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            }
+          },
+          "time": {
+            "created": 1798111517880,
+            "ran": 1798111518333,
+            "completed": 1798111518364
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_bcfe849b35744f5da2b9b6ba",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc58c0001TvoDKJZ2QiJUuM]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc58c0001TvoDKJZ2QiJUuM"
+            }
+          },
+          "time": {
+            "created": 1798111518270,
+            "ran": 1798111518342,
+            "completed": 1798111518361
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 167,
+        "output": 210,
+        "reasoning": 72,
+        "cache": {
+          "read": 18816,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cc5ede001zyvqfnEKVWuy9p",
+      "time": {
+        "created": 1798111518434,
+        "streamed": 1798111519895,
+        "completed": 1798111522147
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc5ede001zyvqfnEKVWuy9p]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc5ede001zyvqfnEKVWuy9p"
+          },
+          "time": {
+            "created": 1798111519486,
+            "completed": 1798111519866
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_684f07bd21b64ceeb9b2c9ce",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc5ede001zyvqfnEKVWuy9p"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc5ede001zyvqfnEKVWuy9p]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc5ede001zyvqfnEKVWuy9p"
+            }
+          },
+          "time": {
+            "created": 1798111519735,
+            "ran": 1798111519877,
+            "completed": 1798111522138
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b87f30afa10b4fbc953f56de",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc5ede001zyvqfnEKVWuy9p"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc5ede001zyvqfnEKVWuy9p]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc5ede001zyvqfnEKVWuy9p"
+            }
+          },
+          "time": {
+            "created": 1798111519791,
+            "ran": 1798111519887,
+            "completed": 1798111519917
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 4321,
+        "output": 181,
+        "reasoning": 191,
+        "cache": {
+          "read": 19200,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cc6d69001ZIfGI99lmiIuKw",
+      "time": {
+        "created": 1798111522156,
+        "streamed": 1798111523517,
+        "completed": 1798111523589
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc6d69001ZIfGI99lmiIuKw]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+          },
+          "time": {
+            "created": 1798111522991,
+            "completed": 1798111523506
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_46bdd489e00645dd8bdb5520",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc6d69001ZIfGI99lmiIuKw]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            }
+          },
+          "time": {
+            "created": 1798111523274,
+            "ran": 1798111523510,
+            "completed": 1798111523580
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_314db166b94a4ddda99e8508",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc6d69001ZIfGI99lmiIuKw]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            }
+          },
+          "time": {
+            "created": 1798111523369,
+            "ran": 1798111523512,
+            "completed": 1798111523542
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a744eb4dd76643389c305085",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc6d69001ZIfGI99lmiIuKw]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc6d69001ZIfGI99lmiIuKw"
+            }
+          },
+          "time": {
+            "created": 1798111523441,
+            "ran": 1798111523516,
+            "completed": 1798111523539
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 3808,
+        "output": 231,
+        "reasoning": 143,
+        "cache": {
+          "read": 23808,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cc730c001AdpFiuqOOgl7Ct",
+      "time": {
+        "created": 1798111523599,
+        "streamed": 1798111525715,
+        "completed": 1798111528247
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc730c001AdpFiuqOOgl7Ct]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+          },
+          "time": {
+            "created": 1798111524747,
+            "completed": 1798111525693
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_e5458a4c646f463d982ad0c0",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc730c001AdpFiuqOOgl7Ct]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            }
+          },
+          "time": {
+            "created": 1798111525446,
+            "ran": 1798111525700,
+            "completed": 1798111525727
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_dd0bb1264f9a4b6ebd9da3c6",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc730c001AdpFiuqOOgl7Ct]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            }
+          },
+          "time": {
+            "created": 1798111525533,
+            "ran": 1798111525705,
+            "completed": 1798111525742
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_96117aa954964fe890e2ea19",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc730c001AdpFiuqOOgl7Ct]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc730c001AdpFiuqOOgl7Ct]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc730c001AdpFiuqOOgl7Ct"
+            }
+          },
+          "time": {
+            "created": 1798111525616,
+            "ran": 1798111525712,
+            "completed": 1798111528226
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 9320,
+        "output": 286,
+        "reasoning": 470,
+        "cache": {
+          "read": 27904,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cc8541001EdV07wYEwdfk3k",
+      "time": {
+        "created": 1798111528261,
+        "streamed": 1798111529956,
+        "completed": 1798111530056
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc8541001EdV07wYEwdfk3k]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc8541001EdV07wYEwdfk3k"
+          },
+          "time": {
+            "created": 1798111529071,
+            "completed": 1798111529936
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_cd1ea5068dfa457093e896b5",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc8541001EdV07wYEwdfk3k"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8541001EdV07wYEwdfk3k]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc8541001EdV07wYEwdfk3k"
+            }
+          },
+          "time": {
+            "created": 1798111529754,
+            "ran": 1798111529942,
+            "completed": 1798111530014
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_10b50ddd9fec4579bf0583bd",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc8541001EdV07wYEwdfk3k"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8541001EdV07wYEwdfk3k]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc8541001EdV07wYEwdfk3k"
+            }
+          },
+          "time": {
+            "created": 1798111529829,
+            "ran": 1798111529947,
+            "completed": 1798111530046
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 5209,
+        "output": 184,
+        "reasoning": 404,
+        "cache": {
+          "read": 37888,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cc8c4e001D3jer7ZfwhRGV7",
+      "time": {
+        "created": 1798111530065,
+        "streamed": 1798111531717,
+        "completed": 1798111553996
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cc8c4e001D3jer7ZfwhRGV7]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+          },
+          "time": {
+            "created": 1798111531168,
+            "completed": 1798111531688
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4ea5fb20a2514d579951de84",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8c4e001D3jer7ZfwhRGV7]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8c4e001D3jer7ZfwhRGV7]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            }
+          },
+          "time": {
+            "created": 1798111531418,
+            "ran": 1798111531698,
+            "completed": 1798111553957
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b5aac7c0a51b4c4b860d86cf",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8c4e001D3jer7ZfwhRGV7]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            }
+          },
+          "time": {
+            "created": 1798111531499,
+            "ran": 1798111531706,
+            "completed": 1798111531755
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_7facabbbc05a41a58e4be198",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cc8c4e001D3jer7ZfwhRGV7]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cc8c4e001D3jer7ZfwhRGV7"
+            }
+          },
+          "time": {
+            "created": 1798111531615,
+            "ran": 1798111531716,
+            "completed": 1798111531741
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 904,
+        "output": 338,
+        "reasoning": 211,
+        "cache": {
+          "read": 43648,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cce9b8001Za48nP1PXq7A4t",
+      "time": {
+        "created": 1798111554002
+      },
+      "text": "[redacted:synthetic:msg_2a7cce9b8001Za48nP1PXq7A4t]",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_2a7cce9dc001edCUfYTzqiiMlO",
+      "time": {
+        "created": 1798111554020,
+        "streamed": 1798111556112,
+        "completed": 1798111556169
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cce9dc001edCUfYTzqiiMlO]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cce9dc001edCUfYTzqiiMlO"
+          },
+          "time": {
+            "created": 1798111555551,
+            "completed": 1798111556082
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_342024500c1448e5aefb056e",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cce9dc001edCUfYTzqiiMlO]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            }
+          },
+          "time": {
+            "created": 1798111555672,
+            "ran": 1798111556091,
+            "completed": 1798111556158
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4f00595adf8e4bec813abaca",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cce9dc001edCUfYTzqiiMlO]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            }
+          },
+          "time": {
+            "created": 1798111555839,
+            "ran": 1798111556099,
+            "completed": 1798111556140
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_82263bac868c41908c90ebae",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cce9dc001edCUfYTzqiiMlO]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cce9dc001edCUfYTzqiiMlO"
+            }
+          },
+          "time": {
+            "created": 1798111555928,
+            "ran": 1798111556110,
+            "completed": 1798111556137
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 11933,
+        "output": 368,
+        "reasoning": 63,
+        "cache": {
+          "read": 45056,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ccf250001tgUQUYjg1MyjSx",
+      "time": {
+        "created": 1798111556179,
+        "streamed": 1798111559099,
+        "completed": 1798111559145
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ccf250001tgUQUYjg1MyjSx]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ccf250001tgUQUYjg1MyjSx"
+          },
+          "time": {
+            "created": 1798111557755,
+            "completed": 1798111559091
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_23169264252c450389d1fd2b",
+          "name": "subagent",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ccf250001tgUQUYjg1MyjSx"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ccf250001tgUQUYjg1MyjSx]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ccf250001tgUQUYjg1MyjSx"
+            }
+          },
+          "time": {
+            "created": 1798111558796,
+            "ran": 1798111559096,
+            "completed": 1798111559127
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 15232,
+        "output": 250,
+        "reasoning": 570,
+        "cache": {
+          "read": 57344,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ccfdee0018f20RPNpB5Cio3",
+      "time": {
+        "created": 1798111559152,
+        "streamed": 1798111562125,
+        "completed": 1798111562165
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ccfdee0018f20RPNpB5Cio3]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ccfdee0018f20RPNpB5Cio3"
+          },
+          "time": {
+            "created": 1798111561305,
+            "completed": 1798111562117
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5b06fa60821f4790bd24789e",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ccfdee0018f20RPNpB5Cio3"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ccfdee0018f20RPNpB5Cio3]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ccfdee0018f20RPNpB5Cio3"
+            }
+          },
+          "time": {
+            "created": 1798111561994,
+            "ran": 1798111562123,
+            "completed": 1798111562155
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 176,
+        "output": 127,
+        "reasoning": 308,
+        "cache": {
+          "read": 73344,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd09bc001eykomMZltCiDWI",
+      "time": {
+        "created": 1798111562175,
+        "streamed": 1798111563495,
+        "completed": 1798111563580
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd09bc001eykomMZltCiDWI]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd09bc001eykomMZltCiDWI"
+          },
+          "time": {
+            "created": 1798111563276,
+            "completed": 1798111563489
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0b2ce5873fa74f2286f75cd4",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd09bc001eykomMZltCiDWI"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd09bc001eykomMZltCiDWI]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd09bc001eykomMZltCiDWI"
+            }
+          },
+          "time": {
+            "created": 1798111563445,
+            "ran": 1798111563492,
+            "completed": 1798111563571
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1022,
+        "output": 51,
+        "reasoning": 127,
+        "cache": {
+          "read": 73856,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd0f42001QAVA0zpfW1F6JX",
+      "time": {
+        "created": 1798111563589,
+        "streamed": 1798111565666,
+        "completed": 1798111565707
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd0f42001QAVA0zpfW1F6JX]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd0f42001QAVA0zpfW1F6JX"
+          },
+          "time": {
+            "created": 1798111564978,
+            "completed": 1798111565638
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_24bc5d69bbaf4580a4a2b1a8",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd0f42001QAVA0zpfW1F6JX"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd0f42001QAVA0zpfW1F6JX]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd0f42001QAVA0zpfW1F6JX"
+            }
+          },
+          "time": {
+            "created": 1798111565375,
+            "ran": 1798111565646,
+            "completed": 1798111565694
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_9c0c9f6d1f404190a8880804",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd0f42001QAVA0zpfW1F6JX"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd0f42001QAVA0zpfW1F6JX]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd0f42001QAVA0zpfW1F6JX"
+            }
+          },
+          "time": {
+            "created": 1798111565494,
+            "ran": 1798111565652,
+            "completed": 1798111565690
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 305,
+        "output": 200,
+        "reasoning": 220,
+        "cache": {
+          "read": 75008,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cce9a1001EFcyJiZqBzAQBk",
+      "metadata": {
+        "redacted": "message-metadata:msg_2a7cce9a1001EFcyJiZqBzAQBk"
+      },
+      "time": {
+        "created": 1798111565710
+      },
+      "text": "[redacted:synthetic:msg_2a7cce9a1001EFcyJiZqBzAQBk]",
+      "description": "[redacted:synthetic-description:msg_2a7cce9a1001EFcyJiZqBzAQBk]",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_2a7cd17940017Txxqi93aQa8rC",
+      "time": {
+        "created": 1798111565718,
+        "streamed": 1798111567327,
+        "completed": 1798111592502
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd17940017Txxqi93aQa8rC]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd17940017Txxqi93aQa8rC"
+          },
+          "time": {
+            "created": 1798111566945,
+            "completed": 1798111567310
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_856353ec41b9469982c8eb9a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd17940017Txxqi93aQa8rC"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd17940017Txxqi93aQa8rC]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd17940017Txxqi93aQa8rC"
+            }
+          },
+          "time": {
+            "created": 1798111567199,
+            "ran": 1798111567322,
+            "completed": 1798111592493
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "36961dd12993b515ca729bba65cda4e393af355e",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1898,
+        "output": 103,
+        "reasoning": 154,
+        "cache": {
+          "read": 75648,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd803e001pCS4TfQV1XQoOX",
+      "time": {
+        "created": 1798111592512,
+        "streamed": 1798111594070,
+        "completed": 1798111594123
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd803e001pCS4TfQV1XQoOX]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd803e001pCS4TfQV1XQoOX"
+          },
+          "time": {
+            "created": 1798111593499,
+            "completed": 1798111594063
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c75de05943f14730b10addd7",
+          "name": "write",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd803e001pCS4TfQV1XQoOX"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd803e001pCS4TfQV1XQoOX]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd803e001pCS4TfQV1XQoOX"
+            }
+          },
+          "time": {
+            "created": 1798111593717,
+            "ran": 1798111594068,
+            "completed": 1798111594080
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "36961dd12993b515ca729bba65cda4e393af355e",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": [
+          "docs/TRACEABILITY.md"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1058,
+        "output": 318,
+        "reasoning": 151,
+        "cache": {
+          "read": 77696,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd8691001symG7gu6qgMLno",
+      "time": {
+        "created": 1798111594131,
+        "streamed": 1798111597418,
+        "completed": 1798111597467
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd8691001symG7gu6qgMLno]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd8691001symG7gu6qgMLno"
+          },
+          "time": {
+            "created": 1798111595746,
+            "completed": 1798111597414
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_d4c8483df60e489882075722",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd8691001symG7gu6qgMLno"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd8691001symG7gu6qgMLno]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd8691001symG7gu6qgMLno"
+            }
+          },
+          "time": {
+            "created": 1798111597325,
+            "ran": 1798111597417,
+            "completed": 1798111597457
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 140,
+        "output": 86,
+        "reasoning": 961,
+        "cache": {
+          "read": 79104,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd93a00014qXOETCrO00wIv",
+      "time": {
+        "created": 1798111597475,
+        "streamed": 1798111598811,
+        "completed": 1798111598839
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd93a00014qXOETCrO00wIv]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd93a00014qXOETCrO00wIv"
+          },
+          "time": {
+            "created": 1798111598660,
+            "completed": 1798111598803
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_173f4194c12b4091ba9c7df9",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd93a00014qXOETCrO00wIv"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd93a00014qXOETCrO00wIv]"
+              },
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd93a00014qXOETCrO00wIv]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd93a00014qXOETCrO00wIv"
+            }
+          },
+          "time": {
+            "created": 1798111598716,
+            "ran": 1798111598808,
+            "completed": 1798111598827
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 213,
+        "output": 76,
+        "reasoning": 38,
+        "cache": {
+          "read": 80256,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cd9900001iUbG7iI6iKJLny",
+      "time": {
+        "created": 1798111598852,
+        "streamed": 1798111607692,
+        "completed": 1798111607744
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cd9900001iUbG7iI6iKJLny]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cd9900001iUbG7iI6iKJLny"
+          },
+          "time": {
+            "created": 1798111600032,
+            "completed": 1798111607680
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_92fb887d7a0a4213bee663d9",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cd9900001iUbG7iI6iKJLny"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cd9900001iUbG7iI6iKJLny]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cd9900001iUbG7iI6iKJLny"
+            }
+          },
+          "time": {
+            "created": 1798111607666,
+            "ran": 1798111607689,
+            "completed": 1798111607727
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 265,
+        "output": 131,
+        "reasoning": 1173,
+        "cache": {
+          "read": 80512,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ccfdd70015liFz293nCzQLd",
+      "metadata": {
+        "redacted": "message-metadata:msg_2a7ccfdd70015liFz293nCzQLd"
+      },
+      "time": {
+        "created": 1798111607792
+      },
+      "text": "[redacted:synthetic:msg_2a7ccfdd70015liFz293nCzQLd]",
+      "description": "[redacted:synthetic-description:msg_2a7ccfdd70015liFz293nCzQLd]",
+      "type": "synthetic"
+    },
+    {
+      "id": "msg_2a7cdbbf8001YwnhgQDwXhFAJM",
+      "time": {
+        "created": 1798111607804,
+        "streamed": 1798111610265,
+        "completed": 1798111610297
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdbbf8001YwnhgQDwXhFAJM]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdbbf8001YwnhgQDwXhFAJM"
+          },
+          "time": {
+            "created": 1798111609059,
+            "completed": 1798111610254
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0678c24ea4d7435d8057c3d2",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdbbf8001YwnhgQDwXhFAJM"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdbbf8001YwnhgQDwXhFAJM]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdbbf8001YwnhgQDwXhFAJM"
+            }
+          },
+          "time": {
+            "created": 1798111610208,
+            "ran": 1798111610262,
+            "completed": 1798111610284
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2728,
+        "output": 76,
+        "reasoning": 822,
+        "cache": {
+          "read": 82048,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cdc5c1001uR5NQ2dNUn5W1Q",
+      "time": {
+        "created": 1798111610308,
+        "streamed": 1798111611861,
+        "completed": 1798111611907
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdc5c1001uR5NQ2dNUn5W1Q]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdc5c1001uR5NQ2dNUn5W1Q"
+          },
+          "time": {
+            "created": 1798111611653,
+            "completed": 1798111611855
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_073c07628199483fbb7cc32b",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdc5c1001uR5NQ2dNUn5W1Q"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdc5c1001uR5NQ2dNUn5W1Q]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdc5c1001uR5NQ2dNUn5W1Q"
+            }
+          },
+          "time": {
+            "created": 1798111611791,
+            "ran": 1798111611859,
+            "completed": 1798111611890
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 633,
+        "output": 77,
+        "reasoning": 84,
+        "cache": {
+          "read": 85632,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cdcc0f001syNXuLCc6uWZr1",
+      "time": {
+        "created": 1798111611923,
+        "streamed": 1798111614988,
+        "completed": 1798111615076
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdcc0f001syNXuLCc6uWZr1]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdcc0f001syNXuLCc6uWZr1"
+          },
+          "time": {
+            "created": 1798111613186,
+            "completed": 1798111614977
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_f4edfbfc9f664bc6bbbb5c01",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdcc0f001syNXuLCc6uWZr1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdcc0f001syNXuLCc6uWZr1]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdcc0f001syNXuLCc6uWZr1"
+            }
+          },
+          "time": {
+            "created": 1798111614154,
+            "ran": 1798111614984,
+            "completed": 1798111615011
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1a99fc0bef6155952f17832c8bce6692798b8266",
+        "end": "4afd2b14b33e543394dba559b2423c026b8f8754",
+        "files": [
+          "operator-mock/src/main/kotlin/com/example/operatormock/shared/ApiErrorAdvice.kt"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 470,
+        "output": 964,
+        "reasoning": 591,
+        "cache": {
+          "read": 86400,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cdd86b0015FQ6aRRRBFHh4e",
+      "time": {
+        "created": 1798111615086,
+        "streamed": 1798111617489,
+        "completed": 1798111617547
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdd86b0015FQ6aRRRBFHh4e]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdd86b0015FQ6aRRRBFHh4e"
+          },
+          "time": {
+            "created": 1798111616670,
+            "completed": 1798111617473
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_423a7de5e466440b84a74537",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdd86b0015FQ6aRRRBFHh4e"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdd86b0015FQ6aRRRBFHh4e]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdd86b0015FQ6aRRRBFHh4e"
+            }
+          },
+          "time": {
+            "created": 1798111616703,
+            "ran": 1798111617481,
+            "completed": 1798111617494
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_4e187b5ccc3443b0b242ba22",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdd86b0015FQ6aRRRBFHh4e"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdd86b0015FQ6aRRRBFHh4e]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdd86b0015FQ6aRRRBFHh4e"
+            }
+          },
+          "time": {
+            "created": 1798111616867,
+            "ran": 1798111617484,
+            "completed": 1798111617498
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "4afd2b14b33e543394dba559b2423c026b8f8754",
+        "end": "5c3071e41733abe0060a422da8a80ef8b2f31efb",
+        "files": [
+          "operator-mock/src/main/kotlin/com/example/operatormock/dispatch/WebhookDispatcher.kt"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 118,
+        "output": 748,
+        "reasoning": 32,
+        "cache": {
+          "read": 88320,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cde212001iqCuEKDFajEZH9",
+      "time": {
+        "created": 1798111617556,
+        "streamed": 1798111620666,
+        "completed": 1798111620749
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cde212001iqCuEKDFajEZH9]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cde212001iqCuEKDFajEZH9"
+          },
+          "time": {
+            "created": 1798111619181,
+            "completed": 1798111620620
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_163f5aae1513429dade4f3c1",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111619266,
+            "ran": 1798111620627,
+            "completed": 1798111620674
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0764c0b1b0d549a6a93c6eaa",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111619398,
+            "ran": 1798111620633,
+            "completed": 1798111620681
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_9201bae4995b454e826ea8c5",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111619494,
+            "ran": 1798111620647,
+            "completed": 1798111620675
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_23f317fbda3d4b539ef15c67",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111619775,
+            "ran": 1798111620651,
+            "completed": 1798111620684
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_bba61c0eb3ca430aac2d3eeb",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111619802,
+            "ran": 1798111620653,
+            "completed": 1798111620686
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b964543dc0044f94a3d8bf46",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111620083,
+            "ran": 1798111620659,
+            "completed": 1798111620672
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_876d2ebb28b0460cad7e2f96",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111620290,
+            "ran": 1798111620661,
+            "completed": 1798111620679
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b82d6a91f3ed4b54a324a76f",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cde212001iqCuEKDFajEZH9"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cde212001iqCuEKDFajEZH9]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cde212001iqCuEKDFajEZH9"
+            }
+          },
+          "time": {
+            "created": 1798111620457,
+            "ran": 1798111620662,
+            "completed": 1798111620676
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "5c3071e41733abe0060a422da8a80ef8b2f31efb",
+        "end": "1097741c54ef9ad732ceb0d7120b75c890d2f880",
+        "files": [
+          "operator-mock/src/main/kotlin/com/example/operatormock/dispatch/WebhookDispatcher.kt",
+          "operator-mock/src/test/kotlin/com/example/operatormock/IdempotentOperationsTest.kt",
+          "operator-mock/src/test/kotlin/com/example/operatormock/OperationsApiTest.kt",
+          "operator-mock/src/test/kotlin/com/example/operatormock/WebhookDeliveryTest.kt"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 77,
+        "output": 1390,
+        "reasoning": 62,
+        "cache": {
+          "read": 89216,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cdee96001jGjajLZX5uuomG",
+      "time": {
+        "created": 1798111620761,
+        "streamed": 1798111622967,
+        "completed": 1798111623075
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdee96001jGjajLZX5uuomG]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdee96001jGjajLZX5uuomG"
+          },
+          "time": {
+            "created": 1798111622367,
+            "completed": 1798111622950
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a49aa92c32f34872aec1e6e9",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdee96001jGjajLZX5uuomG"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdee96001jGjajLZX5uuomG]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdee96001jGjajLZX5uuomG"
+            }
+          },
+          "time": {
+            "created": 1798111622563,
+            "ran": 1798111622954,
+            "completed": 1798111622974
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_c5aca99cc11b4a528c5dd041",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdee96001jGjajLZX5uuomG"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdee96001jGjajLZX5uuomG]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdee96001jGjajLZX5uuomG"
+            }
+          },
+          "time": {
+            "created": 1798111622694,
+            "ran": 1798111622957,
+            "completed": 1798111622991
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_e428096e54a6472895316d89",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdee96001jGjajLZX5uuomG"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdee96001jGjajLZX5uuomG]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdee96001jGjajLZX5uuomG"
+            }
+          },
+          "time": {
+            "created": 1798111622776,
+            "ran": 1798111622962,
+            "completed": 1798111622976
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_33330ea9779c410a9d3c6e54",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdee96001jGjajLZX5uuomG"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdee96001jGjajLZX5uuomG]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdee96001jGjajLZX5uuomG"
+            }
+          },
+          "time": {
+            "created": 1798111622848,
+            "ran": 1798111622966,
+            "completed": 1798111622979
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "1097741c54ef9ad732ceb0d7120b75c890d2f880",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": [
+          "operator-mock/src/test/kotlin/com/example/operatormock/OperationsApiTest.kt",
+          "operator-mock/src/test/kotlin/com/example/operatormock/WebhookDeliveryTest.kt"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 407,
+        "output": 606,
+        "reasoning": 161,
+        "cache": {
+          "read": 90624,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cdf7a9001HOgPgRtg6hkus1",
+      "time": {
+        "created": 1798111623083,
+        "streamed": 1798111624618,
+        "completed": 1798111651667
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cdf7a9001HOgPgRtg6hkus1]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cdf7a9001HOgPgRtg6hkus1"
+          },
+          "time": {
+            "created": 1798111624488,
+            "completed": 1798111624610
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_739a8279fcbd418c8db62c92",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cdf7a9001HOgPgRtg6hkus1"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cdf7a9001HOgPgRtg6hkus1]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cdf7a9001HOgPgRtg6hkus1"
+            }
+          },
+          "time": {
+            "created": 1798111624524,
+            "ran": 1798111624614,
+            "completed": 1798111651642
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 163,
+        "output": 114,
+        "reasoning": 78,
+        "cache": {
+          "read": 91776,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ce675f001gPvqPiWx3siML6",
+      "time": {
+        "created": 1798111651683,
+        "streamed": 1798111654322,
+        "completed": 1798111654354
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ce675f001gPvqPiWx3siML6]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ce675f001gPvqPiWx3siML6"
+          },
+          "time": {
+            "created": 1798111654299,
+            "completed": 1798111654316
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_5f921def3cd242528e2fe417",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ce675f001gPvqPiWx3siML6"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ce675f001gPvqPiWx3siML6]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ce675f001gPvqPiWx3siML6"
+            }
+          },
+          "time": {
+            "created": 1798111654305,
+            "ran": 1798111654320,
+            "completed": 1798111654339
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 74854,
+        "output": 50,
+        "reasoning": 62,
+        "cache": {
+          "read": 17792,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ce71db0010SmEIhdE5KNdtp",
+      "time": {
+        "created": 1798111654367,
+        "streamed": 1798111658026,
+        "completed": 1798111658164
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ce71db0010SmEIhdE5KNdtp]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ce71db0010SmEIhdE5KNdtp"
+          },
+          "time": {
+            "created": 1798111656639,
+            "completed": 1798111658018
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_83084fefcbd943c5b099525f",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ce71db0010SmEIhdE5KNdtp"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ce71db0010SmEIhdE5KNdtp]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ce71db0010SmEIhdE5KNdtp"
+            }
+          },
+          "time": {
+            "created": 1798111657920,
+            "ran": 1798111658023,
+            "completed": 1798111658155
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 748,
+        "output": 97,
+        "reasoning": 590,
+        "cache": {
+          "read": 92032,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ce80bb001O9bnKTHt06dUcW",
+      "time": {
+        "created": 1798111658174,
+        "streamed": 1798111660017,
+        "completed": 1798111663623
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ce80bb001O9bnKTHt06dUcW]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ce80bb001O9bnKTHt06dUcW"
+          },
+          "time": {
+            "created": 1798111659842,
+            "completed": 1798111660003
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_394cd3faffec4d8a80a0848c",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ce80bb001O9bnKTHt06dUcW"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ce80bb001O9bnKTHt06dUcW]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ce80bb001O9bnKTHt06dUcW"
+            }
+          },
+          "time": {
+            "created": 1798111659920,
+            "ran": 1798111660012,
+            "completed": 1798111663597
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 3595,
+        "output": 90,
+        "reasoning": 48,
+        "cache": {
+          "read": 93440,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ce9612001I19EL4Y0xLA0rl",
+      "time": {
+        "created": 1798111663638,
+        "streamed": 1798111666324,
+        "completed": 1798111668573
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ce9612001I19EL4Y0xLA0rl]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ce9612001I19EL4Y0xLA0rl"
+          },
+          "time": {
+            "created": 1798111664994,
+            "completed": 1798111666316
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_a24bfc706f6e4f0c8c8fce8b",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ce9612001I19EL4Y0xLA0rl"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ce9612001I19EL4Y0xLA0rl]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ce9612001I19EL4Y0xLA0rl"
+            }
+          },
+          "time": {
+            "created": 1798111665087,
+            "ran": 1798111666322,
+            "completed": 1798111668547
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 210,
+        "output": 604,
+        "reasoning": 63,
+        "cache": {
+          "read": 97152,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cea967001KHkP7RhG2jF1rK",
+      "time": {
+        "created": 1798111668587,
+        "streamed": 1798111670353,
+        "completed": 1798111670406
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cea967001KHkP7RhG2jF1rK]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cea967001KHkP7RhG2jF1rK"
+          },
+          "time": {
+            "created": 1798111670149,
+            "completed": 1798111670343
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_3d0ba296e78c4160bf24019e",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cea967001KHkP7RhG2jF1rK"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cea967001KHkP7RhG2jF1rK]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cea967001KHkP7RhG2jF1rK"
+            }
+          },
+          "time": {
+            "created": 1798111670274,
+            "ran": 1798111670350,
+            "completed": 1798111670386
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 5397,
+        "output": 86,
+        "reasoning": 84,
+        "cache": {
+          "read": 92672,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ceb092001Dg1DUnyPOGpWca",
+      "time": {
+        "created": 1798111670421,
+        "streamed": 1798111672871,
+        "completed": 1798111672905
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ceb092001Dg1DUnyPOGpWca]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ceb092001Dg1DUnyPOGpWca"
+          },
+          "time": {
+            "created": 1798111672256,
+            "completed": 1798111672861
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_eb91129aaed14603b314eb30",
+          "name": "read",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceb092001Dg1DUnyPOGpWca"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceb092001Dg1DUnyPOGpWca]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceb092001Dg1DUnyPOGpWca"
+            }
+          },
+          "time": {
+            "created": 1798111672765,
+            "ran": 1798111672869,
+            "completed": 1798111672889
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 1384,
+        "output": 102,
+        "reasoning": 317,
+        "cache": {
+          "read": 98176,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ceba51001jVAxmXdzzcbNEF",
+      "time": {
+        "created": 1798111672915,
+        "streamed": 1798111677204,
+        "completed": 1798111677282
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ceba51001jVAxmXdzzcbNEF]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ceba51001jVAxmXdzzcbNEF"
+          },
+          "time": {
+            "created": 1798111674898,
+            "completed": 1798111677179
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0c8ab9325092415ba99c27ef",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceba51001jVAxmXdzzcbNEF]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            }
+          },
+          "time": {
+            "created": 1798111675208,
+            "ran": 1798111677187,
+            "completed": 1798111677214
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_b8e2ced80f53432e9fb887d4",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceba51001jVAxmXdzzcbNEF]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            }
+          },
+          "time": {
+            "created": 1798111675455,
+            "ran": 1798111677191,
+            "completed": 1798111677223
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_8716c7f932514806b162d6cb",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceba51001jVAxmXdzzcbNEF]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            }
+          },
+          "time": {
+            "created": 1798111675797,
+            "ran": 1798111677199,
+            "completed": 1798111677231
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_28792eb81869448ca48a2ad2",
+          "name": "edit",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceba51001jVAxmXdzzcbNEF]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceba51001jVAxmXdzzcbNEF"
+            }
+          },
+          "time": {
+            "created": 1798111676777,
+            "ran": 1798111677202,
+            "completed": 1798111677238
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "3222a83a97697cf942f709028fe56088ea455c2a",
+        "end": "0c4be05f4222a48640418d8c9315de948bf9869a",
+        "files": [
+          ".dev-agents/work/2026-12-23-payment-reconciliation.md"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2706,
+        "output": 1635,
+        "reasoning": 136,
+        "cache": {
+          "read": 97920,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7cecb6a001E25tdQAAQWNGB0",
+      "time": {
+        "created": 1798111677293,
+        "streamed": 1798111679834,
+        "completed": 1798111685915
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7cecb6a001E25tdQAAQWNGB0]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7cecb6a001E25tdQAAQWNGB0"
+          },
+          "time": {
+            "created": 1798111678966,
+            "completed": 1798111679827
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call_0c8021b674b040fd8ad3dd3a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7cecb6a001E25tdQAAQWNGB0"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7cecb6a001E25tdQAAQWNGB0]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7cecb6a001E25tdQAAQWNGB0"
+            }
+          },
+          "time": {
+            "created": 1798111679740,
+            "ran": 1798111679832,
+            "completed": 1798111685903
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0c4be05f4222a48640418d8c9315de948bf9869a",
+        "end": "0c4be05f4222a48640418d8c9315de948bf9869a",
+        "files": []
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 2548,
+        "output": 104,
+        "reasoning": 498,
+        "cache": {
+          "read": 99968,
+          "write": 0
+        }
+      }
+    },
+    {
+      "id": "msg_2a7ceed2b0013LrmFGm0IB6CSR",
+      "time": {
+        "created": 1798111685935,
+        "streamed": 1798111693162,
+        "completed": 1798111693333
+      },
+      "type": "assistant",
+      "agent": "build",
+      "model": {
+        "id": "deepseek-v4.1-flash-fast",
+        "providerID": "opencode-go",
+        "variant": "default"
+      },
+      "content": [
+        {
+          "type": "reasoning",
+          "text": "[redacted:reasoning:msg_2a7ceed2b0013LrmFGm0IB6CSR]",
+          "native": {
+            "redacted": "reasoning-native:msg_2a7ceed2b0013LrmFGm0IB6CSR"
+          },
+          "time": {
+            "created": 1798111689597,
+            "completed": 1798111693150
+          }
+        },
+        {
+          "type": "tool",
+          "id": "call-cf5e13ce-5e57-4bc8-b751-782b0062b54a",
+          "name": "shell",
+          "executed": false,
+          "state": {
+            "status": "completed",
+            "input": {
+              "redacted": "tool-input:msg_2a7ceed2b0013LrmFGm0IB6CSR"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "[redacted:tool-output:msg_2a7ceed2b0013LrmFGm0IB6CSR]"
+              }
+            ],
+            "metadata": {
+              "redacted": "tool-metadata:msg_2a7ceed2b0013LrmFGm0IB6CSR"
+            }
+          },
+          "time": {
+            "created": 1798111693138,
+            "ran": 1798111693157,
+            "completed": 1798111693220
+          }
+        }
+      ],
+      "snapshot": {
+        "start": "0c4be05f4222a48640418d8c9315de948bf9869a",
+        "end": "7d74b7e9f716d4676179a6063f24669ab4c1915b",
+        "files": [
+          ".dev-agents/work/2026-12-23-payment-reconciliation.md"
+        ]
+      },
+      "finish": "tool-calls",
+      "rawFinish": "tool_calls",
+      "cost": 0,
+      "tokens": {
+        "input": 103249,
+        "output": 1763,
+        "reasoning": 24,
+        "cache": {
+          "read": 512,
+          "write": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
+Готово к слиянию: T-03 «Ядро мока оператора» (запрос №5)
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -31,8 +32,8 @@
 
 Реализация идёт по этапам плана; по каждой готовой задаче — коммит и запрос на слияние (правило
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
-(запрос №3). В работе: T-02 «Скелет shop-api», T-03 «Ядро мока оператора», T-09 «Экраны интерфейса».
-Дальше — этап B.
+(запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят). Готово к слиянию: T-03 «Ядро мока
+оператора» (запрос №5). В работе: T-09 «Экраны интерфейса». Дальше — этап B.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -42,15 +43,18 @@
     T-01 — `./gradlew check`, `make check`, `docker compose config -q`, `docker compose up -d --build`
     (четыре сервиса healthy), `docker compose down -v` в чистой копии коммита: все зелёные — в разделе
     «T-01 … Ворота — ведущий»;
+    T-02 — `./gradlew :shop-api:check` в чистой копии коммита: 9 тестов PASSED — в разделе «Ворота — ведущий»;
+    T-03 — `./gradlew :operator-mock:check --rerun-tasks` (12 тестов PASSED) и `make check` (оба модуля и
+    интерфейс зелёные) — в разделе «T-03 … Ворота — ведущий»;
     `make check` целиком с интеграционными сценариями появится к задаче T-10.
 
 Открыто:
-- T-02, T-03, T-09 — в работе, отчёты и ворота ниже по журналу;
+- T-09 — в работе; T-03 готов к слиянию (запрос №5, ветка `feat/t03-operator-mock-core`);
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08;
 - диск Docker на машине пользователя почти полон (после сборки стенда — 97%): сборки и Testcontainers
   могут упасть с «No space left on device»;
-- экспорт сессии — файл, готовит пользователь.
+- сессия T-03 выгружена в `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json` (санитизировано).
 
 ## Ход работы
 
@@ -78,6 +82,10 @@
 | 24.12 08:37 | T-02 и T-03 — запуск | параллельно, дорожки A и B |
 | 24.12 08:38 | Правило — пользователь | коммит и запрос под каждую готовую задачу |
 | 24.12 08:41 | Запрос №3 под T-01 | `2db566e`, `6304fcd` в `feat/t01-build-and-run` |
+| 24.12 09:07 | Ворота T-02 — ведущий | 9 тестов PASSED; задача принята, коммит `e3d0a6c` |
+| 24.12 14:2x | T-02 принята | запрос №4 влит в `main` (`0339b64`) |
+| 24.12 14:26 | T-03 — ворота ведущего | `:operator-mock:check` и `make check` зелёные, ревью пройдено |
+| 24.12 14:28 | Запрос №5 под T-03 | `d83e221` в `feat/t03-operator-mock-core`, <https://github.com/romanshpakovskiy/online-shop/pull/5> |
 
 ## Мокапы — ведущий
 
@@ -1465,3 +1473,83 @@ T-03 и T-09, их правки не закоммичены.
 - **Разбор инцидентов.** У `webhook_events` нет текста последней ошибки — T-05 при необходимости
   добавляет отдельной миграцией.
 
+
+## T-03 «Ядро мока оператора» — ведущий (2026-12-24 14:20–14:28)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast ·
+роли на отдельной модели: нет. Плагин подключён симлинком `.opencode/plugins/dev-agents` (каталог в
+`.gitignore`).
+
+### Что сделано
+
+Мок оператора получил ядро из плана T-03 (всё — внутри `operator-mock/`):
+
+- `payments/` — регистрация с идемпотентностью по `merchant_reference`, подтверждение
+  PENDING → AUTHORIZED, сканер `LifecycleScanner` по `confirm_due_at <= now()` доводит платёж до
+  SUCCESS или FAILED; переход и постановка события в доставку — одна транзакция. Точка расширения
+  `CompletionPolicy` оставлена для режимов сбоев T-06.
+- `operations/` — API сведений (AC-05): список за период с курсором `(updated_at, seq)` и лимитом,
+  поиск по `operation_id` и по `reference`; у операции есть ссылка на пополнение магазина.
+- `dispatch/` — таблица `deliveries`, подпись `X-Operator-Signature: t=<сек>, v1=HMAC-SHA256(secret, t + "." + body)`,
+  диспетчер с параллелизмом, `FOR UPDATE SKIP LOCKED`, арендой задания, нарастающей паузой 1 → 2 → 4 … 10 с,
+  `EXHAUSTED` и метрикой `deliveries_exhausted_total`.
+- `shared/` — форма ошибки `{code, message, details}`, курсор, граница JDBC `timestamptz` ↔ `Instant`.
+- `db/migration/V1__operator_schema.sql` — `payments` и `deliveries` с индексами очереди и жизненного цикла;
+  `.gitkeep` из каталога миграций удалён.
+- Настройки — `@ConfigurationProperties` (`operator.webhook`, `operator.payments`, `operator.scanner`,
+  `operator.dispatcher`); в `application.yml` остались только адрес и секрет вебхука.
+
+### Чем проверено
+
+    $ ./gradlew :operator-mock:check --rerun-tasks
+    DispatcherRetryTest > при отказе магазина диспетчер повторяет с паузой и доводит до EXHAUSTED() PASSED
+    IdempotentOperationsTest > регистрация с той же ссылкой идемпотентна() PASSED
+    IdempotentOperationsTest > подтверждение идемпотентно() PASSED
+    IdempotentOperationsTest > подтверждение отклонённого платежа возвращает PAYMENT_FAILED() PASSED
+    IdempotentOperationsTest > подтверждение неизвестной ссылки возвращает OPERATION_NOT_FOUND() PASSED
+    IdempotentOperationsTest > некорректная регистрация отклоняется со стабильным кодом() PASSED
+    LifecycleRestartTest > жизненный цикл переживает перезапуск контекста() PASSED
+    OperationsApiTest > AC-05 — операции доступны списком за период и по идентификатору и ссылке() PASSED
+    OperationsApiTest > страница списка идёт по курсору без пропусков и повторов() PASSED
+    OperatorMockApplicationTest > application is annotated as a Spring Boot application() PASSED
+    WebhookDeliveryTest > диспетчер доставляет вебхук с подписью и телом контракта и доводит до DELIVERED() PASSED
+    WebhookDeliveryTest > подпись — заголовок сходится с HMAC, посчитанным тем же секретом по t и телу() PASSED
+    BUILD SUCCESSFUL in 26s
+    exit 0
+
+    $ make check
+    BUILD SUCCESSFUL in 2s (12 actionable tasks: 12 up-to-date)
+    make check: проверки интерфейса (web/)
+    Test Files  3 passed (3)
+    Tests  19 passed (19)
+    exit 0
+
+### Ревью — code-reviewer
+
+Вердикт: **approve with comments**. Ядро признано целым: AC-05 назван по критерию и проходит,
+жизненный цикл переживает перезапуск, условные UPDATE и постановка события в одну транзакцию держат
+инварианты. Замечания и что сделано:
+
+- **Принято и исправлено.** `ApiErrorAdvice` превращал неверный тип параметра (`limit=abc`) и
+  несуществующий путь в 500; добавлены стабильные 400 `INVALID_REQUEST`, 404 `NOT_FOUND`,
+  405 `METHOD_NOT_ALLOWED`. Сообщение Jackson больше не уходит клиенту — только в журнал.
+- **Принято и исправлено.** Воркер диспетчера мог потерять непойманное `RuntimeException`; теперь
+  ошибка отправки считается неудачной попыткой, а падение вне попытки логируется с `event_id` и
+  оставляет аренду базе.
+- **Принято и исправлено.** В `OperationsApiTest` сравнение порядка было тавтологией; теперь порядок
+  проверяется по `(updated_at, seq)`. В двух сценариях добавлен `assertDeliveryInvariants()`,
+  `occurred_at` разбирается как `Instant`.
+- **Передано дальше.** Тест одновременного забора доставок и параллельного подтверждения не входил в
+  ворота T-03 — вынесен в T-10/T-11 (нагрузка и одновременность). Секрет по умолчанию оставлен для
+  демо, как и в `compose.yaml`; отдельный `detekt.yml` моку не нужен, пока хватает правил по умолчанию.
+
+### Ворота — ведущий и запрос
+
+- Коммит кода `d83e221` «Add operator mock core: payments, operations API, webhook delivery (T-03)» —
+  47 файлов, 2580 строк, только `operator-mock/`.
+- `docs/TRACEABILITY.md` заведён: AC-05 → `OperationsApiTest`, доставка → `WebhookDeliveryTest`.
+- Ветка `feat/t03-operator-mock-core` ответвлена от `origin/main` (`0339b64`, запрос №4 под T-02 уже
+  принят), запрос №5: <https://github.com/romanshpakovskiy/online-shop/pull/5>.
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json`
+  (`opencode session export --sanitize`), перед коммитом проверена на секреты.
+- Открыто: T-09 «Экраны интерфейса»; замечания ревьюера по одновременности — в T-10/T-11.

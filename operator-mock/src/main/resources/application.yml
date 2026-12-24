@@ -21,3 +21,12 @@ management:
 
 server:
   port: ${SERVER_PORT:8081}
+
+# Мок оператора (T-03). Остальные настройки — интервалы, партии, паузы диспетчера —
+# имеют значения по умолчанию в @ConfigurationProperties-классах и не перечислены здесь.
+operator:
+  webhook:
+    # Полный адрес доставки вебхуков в магазин (compose передаёт SHOP_WEBHOOK_URL).
+    url: ${SHOP_WEBHOOK_URL:http://localhost:8080/api/operator/webhooks}
+    # Секрет подписи HMAC-SHA256, общий с магазином.
+    secret: ${OPERATOR_WEBHOOK_SECRET:dev-secret-change-me}
