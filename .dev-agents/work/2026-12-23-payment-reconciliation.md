@@ -2045,3 +2045,9 @@ main-вывод своего модуля для запуска `ShopApiApplicat
 - `docs/TRACEABILITY.md`: добавлен NFR-03, обновлены AC-06/NFR-02, добавлен блок интеграционных
   сценариев T-10.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t10.json`.
+
+### CI: та же поправка точности времени — ведущий (2026-12-24 16:02)
+
+В ветку T-10 перенесена правка `OperatorStubServer` из T-07: время оператора обрезается до
+микросекунд, как `timestamptz`, чтобы Linux-CI не падал на `ReconciliationFlowTest > AC-06` из-за
+наносекунд `Instant.now()`. Изменения CI-коммита из PR №11 уже в ветке.

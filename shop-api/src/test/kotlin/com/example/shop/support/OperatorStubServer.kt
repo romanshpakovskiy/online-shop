@@ -8,6 +8,7 @@ import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.time.format.DateTimeParseException
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
@@ -77,15 +78,15 @@ class OperatorStubServer : AutoCloseable {
     fun operationFor(reference: String): StubOperation? = synchronized(lock) { operations[reference] }
 
     /** Переводит операцию в SUCCESS и запоминает время завершения. */
-    fun markSucceeded(reference: String, at: Instant = Instant.now()) =
+    fun markSucceeded(reference: String, at: Instant = nowMicros()) =
         setStatus(reference, status = "SUCCESS", at = at, completedAt = at)
 
     /** Переводит операцию в FAILED и запоминает время завершения. */
-    fun markFailed(reference: String, at: Instant = Instant.now()) =
+    fun markFailed(reference: String, at: Instant = nowMicros()) =
         setStatus(reference, status = "FAILED", at = at, completedAt = at)
 
     /** Переводит операцию в AUTHORIZED: время оплаты и время изменения. */
-    fun markAuthorized(reference: String, at: Instant = Instant.now()) =
+    fun markAuthorized(reference: String, at: Instant = nowMicros()) =
         setStatus(reference, status = "AUTHORIZED", at = at, authorizedAt = at)
 
     /** Меняет время изменения операции — для проверки окна водяного знака. */
@@ -164,7 +165,7 @@ class OperatorStubServer : AutoCloseable {
             if (existing != null) {
                 existing to false
             } else {
-                val now = Instant.now()
+                val now = nowMicros()
                 val fresh = StubOperation(
                     operationId = UUID.randomUUID().toString(),
                     reference = reference,
@@ -190,7 +191,7 @@ class OperatorStubServer : AutoCloseable {
         val operation = synchronized(lock) {
             val existing = operations[reference] ?: return@synchronized null
             if (confirmMode == ConfirmMode.OK) {
-                val now = Instant.now()
+                val now = nowMicros()
                 val updated = existing.copy(
                     status = "AUTHORIZED",
                     authorizedAt = existing.authorizedAt ?: now,
@@ -267,6 +268,12 @@ class OperatorStubServer : AutoCloseable {
             )
         }
     }
+
+    /**
+     * Время оператора с точностью до микросекунд — как `timestamptz` PostgreSQL:
+     * на Linux `Instant.now()` отдаёт наносекунды, и сравнение с водяным знаком из базы падало.
+     */
+    private fun nowMicros(): Instant = Instant.now().truncatedTo(ChronoUnit.MICROS)
 
     private fun parseQuery(rawQuery: String?): Map<String, String> {
         if (rawQuery.isNullOrBlank()) {
