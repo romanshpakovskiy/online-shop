@@ -1,0 +1,106 @@
+# Демо-стенд (ADR-0006): PostgreSQL 18 с двумя базами, shop-api, operator-mock, web.
+# Поднимается командой `make up`. Интерфейс: http://localhost:8088
+# Первая сборка долгая: Gradle и зависимости скачиваются в контейнере; повторные сборки
+# ускоряются кэшем BuildKit.
+name: payment-reconciliation
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      # PostgreSQL 18: данные лежат в подкаталоге, монтируется /var/lib/postgresql целиком
+      # (это позволяет pg_upgrade между мажорными версиями образа).
+      - postgres-data:/var/lib/postgresql
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/postgres-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - demo
+
+  shop-api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.java
+      args:
+        MODULE: shop-api
+    environment:
+      SERVER_PORT: "8080"
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}
+      DB_URL: jdbc:postgresql://postgres:5432/shop
+      DB_USERNAME: ${POSTGRES_USER:-app}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      OPERATOR_WEBHOOK_SECRET: ${OPERATOR_WEBHOOK_SECRET:-dev-secret-change-me}
+      OPERATOR_BASE_URL: http://operator-mock:8081
+    ports:
+      - "${SHOP_API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:$${SERVER_PORT:-8080}/actuator/health/readiness > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - demo
+
+  operator-mock:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.java
+      args:
+        MODULE: operator-mock
+    environment:
+      SERVER_PORT: "8081"
+      DB_URL: jdbc:postgresql://postgres:5432/operator
+      DB_USERNAME: ${POSTGRES_USER:-app}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      OPERATOR_WEBHOOK_SECRET: ${OPERATOR_WEBHOOK_SECRET:-dev-secret-change-me}
+      # База магазина для доставки вебхуков (architecture.md, §7 и §9).
+      SHOP_BASE_URL: http://shop-api:8080
+      SHOP_WEBHOOK_URL: http://shop-api:8080/api/operator/webhooks
+    ports:
+      - "${OPERATOR_MOCK_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:$${SERVER_PORT:-8081}/actuator/health/readiness > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      - demo
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.web
+    ports:
+      - "${WEB_PORT:-8088}:80"
+    depends_on:
+      shop-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    networks:
+      - demo
+
+networks:
+  demo:
+
+volumes:
+  postgres-data:

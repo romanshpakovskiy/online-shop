@@ -1,0 +1,23 @@
+# Настройки базы приходят из переменных окружения (compose задаёт их для демо-стенда).
+spring:
+  application:
+    name: operator-mock
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/operator}
+    username: ${DB_USERNAME:app}
+    password: ${DB_PASSWORD:app}
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+server:
+  port: ${SERVER_PORT:8081}

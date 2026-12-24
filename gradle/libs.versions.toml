@@ -1,0 +1,17 @@
+# Единые версии плагинов для обоих модулей.
+# Версии зависимостей НЕ закрепляются здесь: их даёт BOM Spring Boot (spring-boot-dependencies).
+# Строка Kotlin совпадает со строкой в BOM (spring-boot-dependencies 4.1.4 -> kotlin.version 2.3.21);
+# при подъёме spring-boot поднимайте kotlin вместе с ней.
+[versions]
+spring-boot = "4.1.4"
+kotlin = "2.3.21"
+detekt = "1.23.8"
+
+[libraries]
+spring-boot-bom = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-spring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }
+detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }

@@ -1,0 +1,30 @@
+# Контекст сборки должен содержать только то, что читают Dockerfile.java и Dockerfile.web.
+# Оба образа собираются из корня: compose задаёт context: . и dockerfile: docker/....
+
+# Git и служебные каталоги
+.git
+.github
+.dev-agents
+.idea
+.vscode
+
+# Документы и мокапы — в образ не попадают
+docs
+design
+README.md
+AGENTS.md
+Makefile
+compose.yaml
+
+# Локальные сборочные артефакты (на любой глубине)
+**/.gradle
+**/build/
+**/.kotlin/
+**/node_modules/
+**/dist/
+
+# Локальная среда
+.env
+.env.*
+*.log
+.DS_Store
