@@ -248,3 +248,14 @@ a.btn { text-decoration: none; }
 @media (max-width: 720px) {
   .ev.order-card { grid-template-columns: 40px minmax(0, 1fr) auto; }
 }
+
+/* Ожидание результата «Проверить сейчас» */
+.spinner {
+  width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: spinner-rotate 0.8s linear infinite;
+}
+@keyframes spinner-rotate { to { transform: rotate(360deg); } }
+.check-note { margin-top: 10px; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 1.8s; }
+}

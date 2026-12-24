@@ -17,6 +17,8 @@ type TicketStepProps = {
   topupId: string;
   /** Для тестов: интервал опроса; по умолчанию 1000 мс. */
   pollIntervalMs?: number;
+  /** Для тестов: таймаут ожидания «Проверить сейчас»; по умолчанию 30 секунд. */
+  checkTimeoutMs?: number;
 };
 
 function failureDescription(topup: Topup): string {
@@ -45,12 +47,12 @@ function stageClassName(state: ReturnType<typeof buildTicketStages>[number]['sta
   }
 }
 
-export function TicketStep({ topupId, pollIntervalMs }: TicketStepProps) {
+export function TicketStep({ topupId, pollIntervalMs, checkTimeoutMs }: TicketStepProps) {
   const { account, refreshAccount } = useCustomer();
-  const { topup, status, error, refreshing, refresh } = useTopupPolling(
-    topupId,
-    pollIntervalMs === undefined ? {} : { pollIntervalMs },
-  );
+  const { topup, status, error, checking, checkTimedOut, refresh } = useTopupPolling(topupId, {
+    ...(pollIntervalMs === undefined ? {} : { pollIntervalMs }),
+    ...(checkTimeoutMs === undefined ? {} : { checkTimeoutMs }),
+  });
 
   // Остаток до зачисления: после CREDITED обновляем баланс в шапке,
   // а этап «Зачислено» показывает «$X → $Y» по состоянию до зачисления.
@@ -86,17 +88,30 @@ export function TicketStep({ topupId, pollIntervalMs }: TicketStepProps) {
                 <button
                   type="button"
                   className="btn pri"
-                  disabled={refreshing}
+                  disabled={checking}
+                  aria-busy={checking}
                   onClick={() => {
                     void refresh();
                   }}
                 >
-                  {refreshing ? 'Проверяем…' : 'Проверить сейчас'}
+                  {checking ? (
+                    <>
+                      <span className="spinner" aria-hidden="true" />
+                      Проверяем…
+                    </>
+                  ) : (
+                    'Проверить сейчас'
+                  )}
                 </button>
                 <Link className="btn sec" to="/balance/top-up">
                   К пополнению
                 </Link>
               </div>
+              {checkTimedOut && (
+                <p className="check-note" role="status">
+                  Оператор ещё не подтвердил — проверим автоматически
+                </p>
+              )}
             </>
           ) : (
             <p className="mut" aria-busy="true">
@@ -248,14 +263,27 @@ export function TicketStep({ topupId, pollIntervalMs }: TicketStepProps) {
           <button
             type="button"
             className="btn sec"
-            disabled={refreshing}
+            disabled={checking}
+            aria-busy={checking}
             onClick={() => {
               void refresh();
             }}
           >
-            {refreshing ? 'Проверяем…' : 'Проверить сейчас'}
+            {checking ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                Проверяем…
+              </>
+            ) : (
+              'Проверить сейчас'
+            )}
           </button>
         </div>
+        {checkTimedOut && isProcessing && (
+          <p className="check-note" role="status">
+            Оператор ещё не подтвердил — проверим автоматически
+          </p>
+        )}
       </section>
     </main>
   );
