@@ -75,6 +75,30 @@ internal class WebhookInboxRepository(private val jdbc: JdbcClient) {
         .optional()
         .orElse(null)
 
+    /** Сколько событий ждут обработки: для метрики `webhook_inbox_pending`. */
+    fun countPending(): Long = jdbc
+        .sql(
+            """
+            SELECT COUNT(*)
+              FROM webhook_events
+             WHERE processed_at IS NULL AND status = 'QUEUED'
+            """.trimIndent(),
+        )
+        .query(Long::class.java)
+        .single()
+
+    /** Время самого старого ожидающего события: для метрики возраста очереди. */
+    fun oldestPendingReceivedAt(): Instant? = jdbc
+        .sql(
+            """
+            SELECT MIN(received_at) AS oldest
+              FROM webhook_events
+             WHERE processed_at IS NULL AND status = 'QUEUED'
+            """.trimIndent(),
+        )
+        .query { rs, _ -> JdbcTime.fromDb(rs, "oldest") }
+        .single()
+
     /** Успешная обработка (включая «уже зачислено» и неизвестную операцию): событие закрыто. */
     fun markProcessed(id: Long, result: String, at: Instant): Boolean = jdbc
         .sql(

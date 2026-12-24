@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-10 «Интеграционные сценарии» (запрос №12) · T-07 и CI влиты в `main`
+Готово к слиянию: T-11 «Всплеск, перезапуск, наблюдаемость» · T-10 и CI влиты в `main`
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -35,8 +35,9 @@
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
 T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят).
-T-07 «Сверка» (запрос №10 принят), CI и pre-merge проверки (запрос №11 принят). Готово к слиянию:
-T-10 «Интеграционные сценарии» (запрос №12). В работе: нет; дальше — T-11.
+T-07 «Сверка» (запрос №10 принят), CI и pre-merge проверки (запрос №11 принят), T-10
+«Интеграционные сценарии» (запрос №12 принят). Готово к слиянию: T-11 «Всплеск, перезапуск,
+наблюдаемость». В работе: нет; дальше — T-12 «Документация и передача».
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -2195,3 +2196,80 @@ PASSED; `./gradlew :shop-api:check --rerun-tasks` — 63 теста PASSED.
 - Неоплаченные: сумма в колонке перед кнопкой «Оплатить»; суммы и кнопки выровнены между строками.
 
 Проверено: `pnpm -C web check && lint && test && build` — 42 теста PASSED.
+
+## T-11 «Всплеск, перезапуск, наблюдаемость» — ведущий (2026-12-25 01:00–01:12)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+- `shop-api/.../webhook/logic/WebhookInboxMetrics.kt` — gauge-метрики очереди inbox
+  `webhook_inbox_pending` и `webhook_inbox_oldest_age_seconds` (docs/architecture.md, §13): читают
+  PostgreSQL в момент scrape, поэтому видны и при остановленном воркере, и после перезапуска;
+  пустая очередь даёт 0, отрицательный возраст обрезается до 0.
+- `WebhookInboxRepository` — `countPending()` и `oldestPendingReceivedAt()` по фильтру
+  `processed_at IS NULL AND status = 'QUEUED'` (тот же, что у `lockNextDue`).
+- Интеграционные сценарии (именем теста и `@DisplayName` совпадают с `docs/PLAN.md`):
+  - `it/BurstIT.kt` — `NFR-01 — 1000 вебхуков: все приняты, очередь разобрана не дольше 30 секунд,
+    инвариант цел`: 1000 пополнений через API магазина в 16 потоков, подтверждение, накопление
+    1000 доставок мока под `hold_delivery`, `flush` одной пачкой, разбор очереди не дольше 30 с,
+    все 1000 зачислены с источником `WEBHOOK`, леджер 1000 записей, баланс 500 000 минорных.
+  - `it/RestartIT.kt` — `NFR-02 — перезапуск между приёмом и обработкой завершает обработку без
+    двойного зачисления`: первый контекст с `webhook.worker.poll-interval=1h` принимает вебхук, но
+    не обрабатывает; новый контекст на той же базе доводит его до `CREDITED`; повтор того же
+    `event_id` и новое событие по уже зачисленному пополнению баланс и леджер не меняют.
+  - `it/ShopOutageIT.kt` — `NFR-06 — пока магазин недоступен, доставки повторяются с нарастающей
+    паузой и доходят после старта`: магазин остановлен на время доставок мока, проверяются две
+    попытки и рост паузы (`pause2 > pause1`, `pause2 >= 150 мс`), после старта доставка доходит
+    и пополнение зачисляется ровно один раз.
+  - `it/MetricsIT.kt` — `NFR-05 — метрики очереди, сверки и отказов отражают сценарий`: в inbox
+    одно старое ожидающее событие (воркер отключён на час), отказ оплаты `INSUFFICIENT_FUNDS`,
+    ручная сверка; в `/actuator/prometheus` проверяются `webhook_inbox_pending`,
+    `webhook_inbox_oldest_age_seconds`, `reconciliation_runs_total{result="done"}`,
+    `reconciliation_credited_total`, `payments_declined_total`.
+- `IntegrationTestBase` — `stopShop()` / `resumeShop()` (и `restartShop()` через `resumeShop()`);
+  базовая пауза повтора мока в интеграционных тестах поднята до 200 мс для детерминированной
+  проверки роста паузы.
+- `docs/TRACEABILITY.md` — добавлены NFR-01, NFR-05, обновлены NFR-02, NFR-06 и NFR-03 (20 IT).
+
+### Ревью — code-reviewer и исправления
+
+Вердикт: **approve with comments**. Исправлено до ворот:
+
+- `MetricsIT`: ожидающему событию задан `next_attempt_at = now() + INTERVAL '1 hour'`, чтобы
+  следующий тест не мог обработать его до `TRUNCATE`; верхняя граница возраста очереди расширена
+  до 120 с (CI-раннер бывает медленнее).
+- `ShopOutageIT`: вместо одной паузы проверяются две подряд и их рост (`pause2 > pause1`),
+  чтобы постоянный backoff не прошёл тест.
+- `BurstIT`: статусы `createTopup`/`confirmTopup` проверяются до разбора JSON с понятной ошибкой.
+- `ShopOutageIT`/`MetricsIT`: убрано лишнее ожидание и лишняя проверка несуществующего тега.
+- Передано дальше (не блокирует): не все 8 метрик §13 явно проверяются в `MetricsIT`
+  (`webhook_processed_total`, `reconciliation_stale_runs_total`, `reconciliation_expired_total`);
+  - повторная пачка доставок в NFR-01 отдельным сценарием не покрыта; gauge делает два запроса
+    к БД на scrape; в `BurstIT` имя Kotlin-метода с запятой, точное имя — в `@DisplayName`.
+
+### Ворота — ведущий
+
+    $ ./gradlew :shop-api:integrationTest --rerun-tasks
+    BurstIT > NFR-01 — 1000 вебхуков: все приняты, очередь разобрана не дольше 30 секунд, инвариант цел PASSED
+    MetricsIT > NFR-05 — метрики очереди, сверки и отказов отражают сценарий() PASSED
+    RestartIT > NFR-02 — перезапуск между приёмом и обработкой завершает обработку без двойного зачисления() PASSED
+    ShopOutageIT > NFR-06 — пока магазин недоступен, доставки повторяются с нарастающей паузой и доходят после старта() PASSED
+    BUILD SUCCESSFUL in 1m 51s
+    exit 0
+    test 63 tests 0 failures
+    integrationTest 20 tests 0 failures
+
+    $ make check
+    BUILD SUCCESSFUL in 1s (Gradle, задачи проверки и IT — up-to-date)
+    Test Files  10 passed (10)
+         Tests  42 passed (42)
+    exit 0
+
+- Время сценариев из отчётов JUnit:
+  - `NFR-01 timings: create+confirm 1000 topups=13282ms, accepted=4353ms, drained=5913ms`;
+  - `NFR-02 timings: restart and process inbox=1228ms`;
+  - `NFR-06 timings: attempts=2, pause1=198ms, pause2=398ms, shop down=290ms`,
+    `resumed and delivered in 1221ms`.
+- Ветка `feat/t11-burst-restart-metrics`, запрос №17 (PR в `main`).
+- Сессия выгружена: `.dev-agents/sessions/2026-12-25-payment-reconciliation-t11.json`.

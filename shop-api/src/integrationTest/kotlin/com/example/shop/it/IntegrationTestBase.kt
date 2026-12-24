@@ -79,6 +79,16 @@ internal abstract class IntegrationTestBase {
 
     /** Закрывает текущий контекст магазина и запускает новый на том же порту и базе. */
     protected fun restartShop(extra: Map<String, String> = emptyMap()) {
+        resumeShop(extra)
+    }
+
+    /** Остановить магазин без запуска нового контекста — для сценария недоступности. */
+    protected fun stopShop() {
+        closeShop()
+    }
+
+    /** Запустить магазин после остановки/перезапуска на том же порту и той же базе. */
+    protected fun resumeShop(extra: Map<String, String> = emptyMap()) {
         closeShop()
         shopContext = startShop(extra)
     }
@@ -292,7 +302,7 @@ internal abstract class IntegrationTestBase {
         "operator.payments.confirm-delay" to "30ms",
         "operator.scanner.interval" to "25ms",
         "operator.dispatcher.poll-interval" to "25ms",
-        "operator.dispatcher.backoff-initial" to "100ms",
+        "operator.dispatcher.backoff-initial" to "200ms",
         "operator.dispatcher.backoff-max" to "1s",
         "operator.dispatcher.claim-lease" to "2s",
     )

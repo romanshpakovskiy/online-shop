@@ -39,4 +39,6 @@ internal class OperatorMockClient(baseUrl: String) {
 
     fun failPayment(reference: String): HttpResult =
         http.post("/admin/payments/${pathSegment(reference)}/fail")
+
+    fun flush(): HttpResult = http.post("/admin/dispatch/flush")
 }
