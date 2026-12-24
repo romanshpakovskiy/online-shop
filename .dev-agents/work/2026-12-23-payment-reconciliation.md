@@ -2064,3 +2064,37 @@ PR №10 (T-07) и №12 (T-10) в GitHub Actions показали красны�
 Исправлено в тестовой обвязке без ослабления проверок: `OperatorStubServer` обрезает время оператора
 до микросекунд (`Instant.now().truncatedTo(ChronoUnit.MICROS)`) — как `timestamptz`. Локальный
 `./gradlew :shop-api:check --rerun-tasks` — 59 тестов PASSED, `BUILD SUCCESSFUL in 32s`.
+
+## Демо-каталог и расширенные тестовые данные — ведущий (2026-12-24 20:30–20:45)
+
+Запрос пользователя: «наполни базу тестовыми данными, пусть в каталоге будут тоже реальные данные».
+
+### Что сделано
+
+- `shop-api/src/main/resources/db/migration/V2__catalog_products.sql` — таблица `products`
+  (`slug`, `title`, `description`, `category`, `price_minor`, индекс по категории); миграция только
+  вперёд.
+- `shop-api/src/main/resources/db/seed/V901__catalog_and_demo_data.sql` (профиль `demo`) — 10 реальных
+  товаров каталога (наушники, чехол, клавиатура, мышь, USB-C хаб, лампа, термокружка, рюкзак,
+  веб-камера, коврик), третий покупатель Мария и расширенные операции: дополнительные пополнения
+  (зачисленные, в обработке, отказ), оплаченные и неоплаченные заказы, платежи, проводки леджера и
+  обработанные вебхуки. Базовые данные V900 сохранены (Роман $100 и два неоплаченных заказа по $80,
+  Алиса $250, восстановленное сверкой пополнение Романа); леджер сбалансирован по каждому
+  покупателю.
+- `catalog/` — `GET /api/products` (`ProductsController`, `CatalogService`, `ProductRepository`,
+  `ProductJson`, `ProductView`) — реальные товары из базы для витрины.
+- `web/` — тип `Product`, `ApiClient.getProducts()`, экран `pages/catalog/CatalogPage.tsx` вместо
+  заглушки на `/`, сетка карточек товаров в `screens.css`, тест `CatalogPage.test.tsx`.
+- Тесты и документация: `CatalogApiTest` (товары из базы, пустой каталог), обновлены
+  `DemoSeedTest` (V900+V901, каталог, история Алисы и Марии, Flyway demo-профиль),
+  `IntegrationTestBase` (очистка `products`), `AGENTS.md`, `docs/architecture.md` §10, `docs/SPEC.md`
+  §6.
+
+### Проверено
+
+    $ ./gradlew :shop-api:check --rerun-tasks   → BUILD SUCCESSFUL, 61 тест PASSED
+    $ ./gradlew :shop-api:integrationTest --rerun-tasks → 16 тестов PASSED, BUILD SUCCESSFUL in 1m 2s
+    $ pnpm -C web check && pnpm -C web lint && pnpm -C web test && pnpm -C web build
+      Test Files 10 passed (10), Tests 34 passed (34), сборка успешна
+
+Сессия выгружена: `.dev-agents/sessions/2026-12-24-demo-catalog.json`.

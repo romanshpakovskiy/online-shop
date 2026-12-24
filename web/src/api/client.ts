@@ -12,6 +12,7 @@ import type {
   HistoryType,
   Order,
   PaymentMethod,
+  Product,
   Topup,
 } from './types';
 
@@ -148,6 +149,12 @@ export class ApiClient {
   async getAccount(): Promise<Account> {
     const result = await this.request<Account>('/account');
     return result.data as Account;
+  }
+
+  /** Товары каталога витрины. */
+  async getProducts(): Promise<Product[]> {
+    const result = await this.request<Product[]>('/products');
+    return result.data as Product[];
   }
 
   /** Пополнение по идентификатору; при ifNoneMatch сервер может ответить 304 без тела. */

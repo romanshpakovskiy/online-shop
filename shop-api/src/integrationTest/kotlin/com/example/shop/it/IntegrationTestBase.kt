@@ -238,7 +238,7 @@ internal abstract class IntegrationTestBase {
         shopJdbc.sql(
             """
             TRUNCATE TABLE ledger_entries, payments, orders, topups, webhook_events,
-                           reconciliation_runs, accounts, customers
+                           reconciliation_runs, products, accounts, customers
                 RESTART IDENTITY CASCADE
             """.trimIndent(),
         ).update()
