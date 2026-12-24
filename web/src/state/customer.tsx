@@ -124,6 +124,10 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
     void loadCustomers();
   }, [loadCustomers]);
 
+  const refreshAccount = useCallback(async () => {
+    await loadAccount();
+  }, [loadAccount]);
+
   const value = useMemo<CustomerContextValue>(
     () => ({
       customers,
@@ -133,9 +137,20 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
       accountStatus,
       selectCustomer,
       reload,
+      refreshAccount,
       api,
     }),
-    [customers, customersStatus, customerId, account, accountStatus, selectCustomer, reload, api],
+    [
+      customers,
+      customersStatus,
+      customerId,
+      account,
+      accountStatus,
+      selectCustomer,
+      reload,
+      refreshAccount,
+      api,
+    ],
   );
 
   return <CustomerContext.Provider value={value}>{children}</CustomerContext.Provider>;

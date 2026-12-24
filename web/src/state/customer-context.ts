@@ -19,6 +19,8 @@ export type CustomerContextValue = {
   selectCustomer: (id: string) => void;
   /** Повторить загрузку после сбоя. */
   reload: () => void;
+  /** Перечитать баланс текущего покупателя (например, после оплаты заказа или зачисления). */
+  refreshAccount: () => Promise<void>;
   /** Клиент API, который сам подставляет актуальный X-Customer-Id. */
   api: ApiClient;
 };
