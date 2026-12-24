@@ -15,6 +15,16 @@ export type Account = {
   pending_minor: number;
 };
 
+/** Товар каталога — GET /api/products (витрина магазина). */
+export type Product = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  price_minor: number;
+};
+
 /** Способ оплаты пополнения. */
 export type PaymentMethod = 'APPLE_PAY' | 'GOOGLE_PAY' | 'CARD';
 

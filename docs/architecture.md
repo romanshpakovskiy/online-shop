@@ -362,6 +362,7 @@ PAID. Порядок блокировок везде один — счёт, за
 | Метод и путь | Ответы |
 |---|---|
 | `GET /api/customers` | 200: список демо-покупателей `{id, name, initials}` — для переключателя в шапке |
+| `GET /api/products` | 200: список товаров каталога `{id, slug, title, description, category, price_minor}` |
 | `GET /api/account` | 200: покупатель, `available_minor`, `pending_minor` |
 | `POST /api/topups` + `Idempotency-Key` | 201: пополнение; повтор ключа — 200 то же; 422 `AMOUNT_OUT_OF_RANGE` (от $5 до $2 000) |
 | `POST /api/topups/{id}/confirm` | 200: пополнение с `paid_at`; 409, если уже завершено; 503 `OPERATOR_UNAVAILABLE` |

@@ -100,7 +100,7 @@ describe('Пополнение баланса', () => {
     renderTopup('/balance/top-up?amount=6000');
 
     expect(await screen.findByRole('button', { name: 'Перейти к оплате · $60,00' })).toBeTruthy();
-    expect(screen.getByText('$130,00')).toBeTruthy();
+    expect(await screen.findByText('$130,00')).toBeTruthy();
   });
 
   it('?amount= ниже минимального пополнения поднимается до $5,00, а не читается как доллары', async () => {

@@ -2,6 +2,7 @@ package com.example.shop.demo
 
 import com.example.shop.support.IntegrationTestBase
 import com.example.shop.support.ShopPostgres
+import java.sql.Connection
 import java.time.Instant
 import javax.sql.DataSource
 import org.assertj.core.api.Assertions.assertThat
@@ -13,7 +14,7 @@ import org.springframework.core.io.ClassPathResource
 import org.springframework.test.web.servlet.get
 import tools.jackson.databind.json.JsonMapper
 
-/** Демо-данные V900: согласованность с леджером и включение только профилем demo. */
+/** Демо-данные V900/V901: согласованность с леджером, каталог и включение только профилем demo. */
 internal class DemoSeedTest : IntegrationTestBase() {
 
     @Autowired
@@ -22,12 +23,16 @@ internal class DemoSeedTest : IntegrationTestBase() {
     @Test
     @Suppress("LongMethod") // цельный сценарий демо-данных с проверками полей через API
     fun `демо-данные согласованы с леджером и инвариант баланса выполнен`() {
-        executeSeedScript()
+        executeSeedScripts()
 
         val accounts = jdbc.sql("SELECT customer_id, balance_minor FROM accounts ORDER BY customer_id")
             .query { rs, _ -> rs.getString("customer_id") to rs.getLong("balance_minor") }
             .list()
-        assertThat(accounts).containsExactly("alice" to 25_000L, "roman" to 10_000L)
+        assertThat(accounts).containsExactly(
+            "alice" to 25_000L,
+            "maria" to 7_500L,
+            "roman" to 10_000L,
+        )
 
         mockMvc.get("/api/account") { header("X-Customer-Id", "roman") }.andExpect {
             status { isOk() }
@@ -38,6 +43,28 @@ internal class DemoSeedTest : IntegrationTestBase() {
             status { isOk() }
             jsonPath("available_minor") { value(25_000) }
         }
+        mockMvc.get("/api/account") { header("X-Customer-Id", "maria") }.andExpect {
+            status { isOk() }
+            jsonPath("available_minor") { value(7_500) }
+            jsonPath("pending_minor") { value(3_000) }
+        }
+
+        val catalog = mockMvc.get("/api/products").andReturn()
+        assertThat(catalog.response.status).isEqualTo(200)
+        val products = JSON.readTree(catalog.response.contentAsString)
+        assertThat(products.size()).isEqualTo(10)
+        val firstProduct = products.get(0)
+        assertThat(firstProduct.properties().asSequence().map { it.key }.toSet()).containsExactlyInAnyOrder(
+            "id", "slug", "title", "description", "category", "price_minor",
+        )
+        assertThat(firstProduct.get("id").asString()).isEqualTo("1")
+        assertThat(firstProduct.get("slug").asString()).isEqualTo("wireless-headphones")
+        assertThat(firstProduct.get("title").asString()).isEqualTo("Беспроводные наушники")
+        assertThat(firstProduct.get("description").asString()).isNotBlank()
+        assertThat(firstProduct.get("category").asString()).isEqualTo("Аудио")
+        assertThat(firstProduct.get("price_minor").asLong()).isEqualTo(4_800)
+        assertThat(products.values().map { it.get("title").asString() })
+            .contains("Механическая клавиатура", "Веб-камера Full HD", "Коврик для стола")
 
         val orders = mockMvc.get("/api/orders") { header("X-Customer-Id", "roman") }.andReturn()
         assertThat(orders.response.status).isEqualTo(200)
@@ -85,17 +112,31 @@ internal class DemoSeedTest : IntegrationTestBase() {
         val aliceHistory = mockMvc.get("/api/history") { header("X-Customer-Id", "alice") }.andReturn()
         val alicePage = JSON.readTree(aliceHistory.response.contentAsString)
         assertThat(alicePage.get("available_minor").asLong()).isEqualTo(25_000)
+        assertThat(alicePage.get("pending_minor").asLong()).isEqualTo(0)
         assertThat(alicePage.get("restored_30d").get("count").asLong()).isEqualTo(0)
+        assertThat(alicePage.get("items").size()).isEqualTo(4)
+        val aliceOrderPayment = alicePage.get("items").values()
+            .single { it.get("type").asString() == "ORDER_PAYMENT" }
+        assertThat(aliceOrderPayment.get("status").asString()).isEqualTo("SUCCEEDED")
+        assertThat(aliceOrderPayment.get("balance_after_minor").asLong()).isEqualTo(25_000)
+        assertThat(aliceOrderPayment.get("title").asString()).isEqualTo("Заказ №1050")
+
+        val mariaHistory = mockMvc.get("/api/history") { header("X-Customer-Id", "maria") }.andReturn()
+        val mariaPage = JSON.readTree(mariaHistory.response.contentAsString)
+        assertThat(mariaPage.get("available_minor").asLong()).isEqualTo(7_500)
+        assertThat(mariaPage.get("pending_minor").asLong()).isEqualTo(3_000)
+        assertThat(mariaPage.get("items").size()).isEqualTo(3)
         assertBalanceInvariant()
     }
 
     @Test
     @Suppress("LongMethod") // проверка профиля demo: чтение конфигурации и настоящий прогон Flyway в отдельной схеме
-    fun `демо-данные не применяются без профиля demo, а профиль demo применяет V900 через Flyway`() {
-        val applied = jdbc.sql("SELECT COUNT(*) FROM flyway_schema_history WHERE version = '900'")
-            .query(Long::class.java)
-            .single()
-        assertThat(applied).isEqualTo(0)
+    fun `демо-данные не применяются без профиля demo, а профиль demo применяет V900 и V901 через Flyway`() {
+        assertThat(
+            jdbc.sql("SELECT COUNT(*) FROM flyway_schema_history WHERE version IN ('900', '901')")
+                .query(Long::class.java)
+                .single(),
+        ).isEqualTo(0)
 
         val demoConfig = YamlPropertiesFactoryBean().also { bean ->
             bean.setResources(ClassPathResource("application-demo.yml"))
@@ -118,20 +159,28 @@ internal class DemoSeedTest : IntegrationTestBase() {
                 .createSchemas(false)
                 .load()
                 .migrate()
-            assertThat(result.migrationsExecuted).isGreaterThanOrEqualTo(2)
+            assertThat(result.migrationsExecuted).isGreaterThanOrEqualTo(4)
             assertThat(
-                jdbc.sql("SELECT COUNT(*) FROM $schema.flyway_schema_history WHERE version = '900'")
-                    .query(Long::class.java)
-                    .single(),
-            ).isEqualTo(1)
+                jdbc.sql(
+                    "SELECT COUNT(*) FROM $schema.flyway_schema_history WHERE version IN ('900', '901')",
+                ).query(Long::class.java).single(),
+            ).isEqualTo(2)
             assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.customers").query(Long::class.java).single())
-                .isEqualTo(2)
+                .isEqualTo(3)
+            assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.accounts").query(Long::class.java).single())
+                .isEqualTo(3)
             assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.orders").query(Long::class.java).single())
-                .isEqualTo(2)
+                .isEqualTo(8)
             assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.topups").query(Long::class.java).single())
+                .isEqualTo(6)
+            assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.payments").query(Long::class.java).single())
                 .isEqualTo(2)
             assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.ledger_entries").query(Long::class.java).single())
-                .isEqualTo(2)
+                .isEqualTo(6)
+            assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.products").query(Long::class.java).single())
+                .isEqualTo(10)
+            assertThat(jdbc.sql("SELECT COUNT(*) FROM $schema.webhook_events").query(Long::class.java).single())
+                .isEqualTo(3)
             assertThat(
                 jdbc.sql(
                     """
@@ -150,18 +199,22 @@ internal class DemoSeedTest : IntegrationTestBase() {
         assertBalanceInvariant()
     }
 
-    private fun executeSeedScript() {
-        val statements = resourceText("db/seed/V900__demo_data.sql")
+    private fun executeSeedScripts() {
+        dataSource.connection.use { connection ->
+            SEED_SCRIPTS.forEach { script -> executeScript(connection, script) }
+        }
+    }
+
+    private fun executeScript(connection: Connection, script: String) {
+        val statements = resourceText(script)
             .lines()
             .filterNot { line -> line.trimStart().startsWith("--") }
             .joinToString(separator = "\n")
             .split(';')
-            .map { statement -> statement.trim() }
-            .filter { statement -> statement.isNotEmpty() }
-        dataSource.connection.use { connection ->
-            connection.createStatement().use { statement ->
-                statements.forEach { sql -> statement.execute(sql) }
-            }
+            .map { sql -> sql.trim() }
+            .filter { sql -> sql.isNotEmpty() }
+        connection.createStatement().use { statement ->
+            statements.forEach { sql -> statement.execute(sql) }
         }
     }
 
@@ -181,5 +234,9 @@ internal class DemoSeedTest : IntegrationTestBase() {
 
     private companion object {
         val JSON = JsonMapper.builder().build()
+        val SEED_SCRIPTS = listOf(
+            "db/seed/V900__demo_data.sql",
+            "db/seed/V901__catalog_and_demo_data.sql",
+        )
     }
 }

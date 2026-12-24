@@ -3,6 +3,7 @@
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router';
 import { Header } from '../layout/Header';
 import { SvgSymbols } from '../layout/icons';
+import { CatalogPage } from '../pages/catalog/CatalogPage';
 import { HistoryPage } from '../pages/history/HistoryPage';
 import { OrderPayPage } from '../pages/orders/OrderPayPage';
 import { OrdersPage } from '../pages/orders/OrdersPage';
@@ -26,10 +27,7 @@ export function AppRoot() {
       <CustomerProvider>
         <Routes>
           <Route element={<AppLayout />}>
-            <Route
-              path="/"
-              element={<Placeholder title="Каталог" note="Каталог не входит в задание." />}
-            />
+            <Route path="/" element={<CatalogPage />} />
             <Route path="/balance/top-up" element={<TopupPage />} />
             <Route path="/balance/top-up/:id" element={<TopupPage />} />
             <Route path="/balance/history" element={<HistoryPage />} />

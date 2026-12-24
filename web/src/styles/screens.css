@@ -213,3 +213,26 @@ a.btn { text-decoration: none; }
   .ev .why { grid-column: 1 / -1; }
   .order-action { justify-content: flex-start; }
 }
+
+/* Каталог товаров */
+.catalog-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px; margin-top: 16px;
+}
+.product-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 18px;
+  border: 1px solid var(--line); border-radius: 18px; background: #fff;
+  box-shadow: 0 16px 40px -28px rgba(15, 39, 38, 0.35);
+}
+.product-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.product-cat {
+  padding: 3px 10px; border-radius: 999px; background: var(--soft);
+  color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap;
+}
+.product-mark {
+  display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: var(--acc-soft); color: var(--acc); font-size: 18px; font-weight: 700;
+}
+.product-card h3 { font-size: 17px; font-weight: 700; }
+.product-card p { flex: 1; color: var(--muted); font-size: 14px; }
+.product-price { font-size: 20px; font-weight: 700; }
