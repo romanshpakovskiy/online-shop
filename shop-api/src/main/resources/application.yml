@@ -24,3 +24,22 @@ management:
 
 server:
   port: ${SERVER_PORT:8080}
+
+# Платёжный оператор и подпись его вебхуков (docs/architecture.md, §7).
+# Адрес и секрет приходят из окружения (compose задаёт их демо-стенду).
+operator:
+  base-url: ${OPERATOR_BASE_URL:http://localhost:8081}
+  connect-timeout: 2s
+  read-timeout: 5s
+  webhook:
+    secret: ${OPERATOR_WEBHOOK_SECRET:dev-secret-change-me}
+
+# Воркер inbox вебхуков (ADR-0001); остальные значения по умолчанию — в @ConfigurationProperties.
+webhook:
+  worker:
+    poll-interval: 200ms
+    threads: 4
+    batch-size: 50
+    max-attempts: 5
+    # Пятая неудачная попытка переводит событие в DEAD, поэтому пауз ровно четыре.
+    retry-delays: 1s,5s,30s,2m

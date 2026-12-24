@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-06 «Режимы сбоев мока» (запрос №7) · в работе: T-05 «Пополнения и вебхуки»
+Готово к слиянию: T-06 «Режимы сбоев мока» (запрос №7), T-05 «Пополнения и вебхуки» (запрос №8)
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -34,7 +34,7 @@
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят). Готово к слиянию: T-06 «Режимы сбоев мока»
-(запрос №7). В работе: T-05 «Пополнения и вебхуки». Дальше — T-07, T-08.
+(запрос №7), T-05 «Пополнения и вебхуки» (запрос №8). В работе: нет; дальше — T-07, T-08.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -51,10 +51,12 @@
     ручной прогон экранов в браузере на временном моке API — в разделе «T-09 … Ворота — ведущий»;
     T-06 — `./gradlew :operator-mock:check --rerun-tasks` (20 тестов PASSED, вкл. 5 режимов NFR-06) —
     в разделе «T-06 … Ворота — ведущий»;
+    T-05 — `./gradlew :shop-api:check --rerun-tasks` (30 тестов PASSED, вкл. AC-01/03/04/07) и
+    `make check` на стеке T-06+T-05 — в разделе «T-05 … Ворота — ведущий»;
     `make check` целиком с интеграционными сценариями появится к задаче T-10.
 
 Открыто:
-- T-06 готов к слиянию (запрос №7, ветка `feat/t06-fault-modes`); T-05 в работе;
+- T-06 (запрос №7) и T-05 (запрос №8, ветка `feat/t05-topups-webhooks` поверх T-06) готовы к слиянию;
 - T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
@@ -63,8 +65,9 @@
 - диск Docker на машине пользователя почти полон (после сборки стенда — 97%): сборки и Testcontainers
   могут упасть с «No space left on device»;
 - сессии выгружены: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json`,
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json` и
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json` (санитизированы).
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json` и
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json` (санитизированы).
 
 ## Ход работы
 
@@ -101,6 +104,8 @@
 | 24.12 14:52 | Запрос №6 под T-09 | `feat/t09-screens` (поверх T-03), <https://github.com/romanshpakovskiy/online-shop/pull/6> |
 | 24.12 15:10 | T-06 реализована и проверена | 20 тестов PASSED, ревью `approve with comments`, замечания исправлены |
 | 24.12 15:14 | Запрос №7 под T-06 | `feat/t06-fault-modes`, <https://github.com/romanshpakovskiy/online-shop/pull/7> |
+| 24.12 15:20 | T-05 реализована и проверена | 30 тестов PASSED, ревью `approve with comments`, замечания исправлены |
+| 24.12 15:24 | Запрос №8 под T-05 | `feat/t05-topups-webhooks` (поверх T-06), <https://github.com/romanshpakovskiy/online-shop/pull/8> |
 
 ## Мокапы — ведущий
 
@@ -1712,3 +1717,77 @@ $120,00`, переход на шаг 2, оплата и переход на би
 - Ветка `feat/t06-fault-modes`, запрос №7: <https://github.com/romanshpakovskiy/online-shop/pull/7>.
 - `docs/TRACEABILITY.md`: добавлен NFR-06 → `FaultModesTest`.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`.
+
+## T-05 «Пополнения и вебхуки» — ведущий (2026-12-24 15:00–15:24)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+В `shop-api/` реализованы пополнения и приём вебхуков (T-05):
+
+- `topups/` — `POST /api/topups` с `Idempotency-Key`: проверка суммы 500…200 000 минорных и способа
+  `APPLE_PAY|GOOGLE_PAY|CARD`, запись пополнения до вызова оператора, ссылка для оператора — `id`
+  пополнения, повтор ключа возвращает то же пополнение (200), другое тело с тем же ключом —
+  409 `IDEMPOTENCY_KEY_REUSED`; `POST /api/topups/{id}/confirm` вызывает оператора вне транзакции,
+  пишет `paid_at`, повтор идемпотентен, 409 для завершённого, 503 `OPERATOR_UNAVAILABLE`;
+  `GET /api/topups/{id}` отдаёт Topup по `web/src/api/types.ts`, `ETag` по состоянию и 304 по
+  `If-None-Match`, чужое/несуществующее — 404 `TOPUP_NOT_FOUND`.
+- `credit/` — `TopupCreditor` как единственная точка зачисления: условный
+  `UPDATE topups … WHERE status <> 'CREDITED'`, изменение `accounts` и проводка `ledger_entries`
+  в одной транзакции; источник `WEBHOOK` и заготовка `RECONCILIATION` + `reconciliation_run_id`;
+  поздний успех после `FAILED` очищает `failure_reason`/`failed_at` и зачисляет (AC-07).
+- `webhook/` — проверка `X-Operator-Signature` (HMAC-SHA256 по `t + "." + телу`, постоянное время,
+  тело ограничено 64 КиБ), вставка в `webhook_events` идемпотентно по `operator_event_id` и быстрый
+  ответ 200; `WebhookInboxWorker` разбирает очередь `FOR UPDATE SKIP LOCKED`, `payment.confirmed`
+  зачисляет через `TopupCreditor`, `payment.failed` ставит `FAILED` без изменения баланса; повторы с
+  паузами, `DEAD` после 5 попыток, неизвестная ссылка — `UNKNOWN` без повтора; метрика
+  `webhook_processed_total{result=ok|unknown|dead}`.
+- Настройки — `operator.*` и `webhook.worker.*` в `application.yml` / `@ConfigurationProperties`;
+  HTTP к оператору вне транзакций, `RestClientException` и ошибки конвертации тела → `Unavailable`.
+- Тесты: `AC-01 — повтор ключа не создаёт второе пополнение`, `AC-03 — вебхук зачисляет с
+  источником «вебхук», сверка не участвует`, `AC-04 — отказ оператора ставит «Не прошло», баланс не
+  меняется`, `AC-07 — поздний успех после «Не прошло» зачисляется`, `NFR-02 — событие в inbox
+  обрабатывается воркером без участия запроса`, плюс ETag/304, подпись, дубль, UNKNOWN, DEAD и 503;
+  каждый сценарий заканчивается `assertBalanceInvariant()`.
+
+### Ревью — code-reviewer и исправления
+
+Вердикт: **approve with comments**. Исправлено до ворот:
+
+- **Размер тела вебхука** ограничен 64 КиБ до проверки подписи (413 `WEBHOOK_TOO_LARGE`), чтение
+  `readNBytes(limit + 1)` не даёт неаутентифицированному клиенту буферизовать произвольное тело.
+- **Гонка учёта неудачных попыток** закрыта условием `attempts = :expected_attempts AND status = 'QUEUED'`
+  в `recordFailure`: два воркера не увеличат счётчик одной ошибки дважды.
+- **Ошибки конвертации тела ответа оператора** (`HttpMessageConversionException`) теперь тоже дают
+  503 `OPERATOR_UNAVAILABLE`, а не 500.
+- **Паузы воркера** приведены к фактическому числу попыток: при `max-attempts: 5` настроек пауз
+  четыре (1 с, 5 с, 30 с, 2 мин), пятая неудача сразу `DEAD`; 10-минутная пауза из ADR не применялась.
+- Добавлен тест на нечитаемое тело `POST /api/topups` — 400 `INVALID_REQUEST`, а не 500.
+- Передано дальше: конкурентный повтор одного `Idempotency-Key` и поздний `payment.failed` после
+  `CREDITED` — в T-10; метрики очереди inbox и oldest age — T-11; секрет по умолчанию оставлен для
+  демо, как в compose; решение о `IDEMPOTENCY_KEY_REUSED` и ветках confirm 404/409 — в контракт T-10.
+
+### Ворота — ведущий
+
+    $ ./gradlew :shop-api:check --rerun-tasks
+    TopupApiTest > AC-01 — повтор ключа не создаёт второе пополнение() PASSED
+    TopupApiTest > нечитаемое тело запроса — 400 INVALID_REQUEST, а не 500() PASSED
+    TopupApiTest > ... (ещё 10) PASSED
+    WebhookFlowTest > AC-03 — вебхук зачисляет с источником «вебхук», сверка не участвует() PASSED
+    WebhookFlowTest > AC-04 — отказ оператора ставит «Не прошло», баланс не меняется() PASSED
+    WebhookFlowTest > AC-07 — поздний успех после «Не прошло» зачисляется() PASSED
+    WebhookFlowTest > NFR-02 — событие в inbox обрабатывается воркером без участия запроса() PASSED
+    WebhookFlowTest > ... (ещё 5) PASSED
+    BUILD SUCCESSFUL in 26s
+    exit 0
+
+    $ make check (стек T-06 + T-05)
+    :shop-api:check BUILD SUCCESSFUL; :operator-mock:check BUILD SUCCESSFUL (20 тестов)
+    web: Test Files 9 passed (9), Tests 32 passed (32)
+    exit 0
+
+- Ветка `feat/t05-topups-webhooks` (поверх T-06; после слияния №7 дифф сузится до T-05), запрос №8:
+  <https://github.com/romanshpakovskiy/online-shop/pull/8>.
+- `docs/TRACEABILITY.md`: добавлены AC-01, AC-03, AC-04, AC-07 и NFR-02 (механика).
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json`.

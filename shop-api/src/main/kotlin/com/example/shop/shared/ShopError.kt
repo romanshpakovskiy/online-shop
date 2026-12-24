@@ -50,6 +50,84 @@ data class AmountOutOfRange(val amountMinor: Long) : ShopError {
     )
 }
 
+/** Непереданный или пустой заголовок `Idempotency-Key` на создании пополнения. */
+data object IdempotencyKeyRequired : ShopError {
+    override val code: String = "IDEMPOTENCY_KEY_REQUIRED"
+    override val status: HttpStatusCode = HttpStatus.BAD_REQUEST
+    override val message: String = "Не передан заголовок Idempotency-Key."
+}
+
+/** Тот же ключ идемпотентности использован с другой суммой или способом оплаты. */
+data object IdempotencyKeyReused : ShopError {
+    override val code: String = "IDEMPOTENCY_KEY_REUSED"
+    override val status: HttpStatusCode = HttpStatus.CONFLICT
+    override val message: String = "Ключ идемпотентности уже использован с другими параметрами пополнения."
+}
+
+/** Тело запроса не читается или в нём не хватает обязательного поля. */
+data class InvalidRequest(val field: String? = null) : ShopError {
+    override val code: String = "INVALID_REQUEST"
+    override val status: HttpStatusCode = HttpStatus.BAD_REQUEST
+    override val message: String = "Некорректный запрос."
+    override val details: Map<String, Any?>? = field?.let { mapOf("field" to it) }
+}
+
+/** Тело запроса не разбирается как JSON. */
+data object MalformedRequestBody : ShopError {
+    override val code: String = "INVALID_REQUEST"
+    override val status: HttpStatusCode = HttpStatus.BAD_REQUEST
+    override val message: String = "Тело запроса не читается."
+    override val details: Map<String, Any?> = mapOf("body" to "не читается")
+}
+
+/** Способ оплаты вне APPLE_PAY, GOOGLE_PAY, CARD. */
+data class InvalidPaymentMethod(val method: String) : ShopError {
+    override val code: String = "INVALID_METHOD"
+    override val status: HttpStatusCode = HttpStatus.BAD_REQUEST
+    override val message: String = "Способ оплаты не поддерживается."
+    override val details: Map<String, Any?> = mapOf(
+        "method" to method,
+        "allowed" to listOf("APPLE_PAY", "GOOGLE_PAY", "CARD"),
+    )
+}
+
+/** Платёжный оператор не ответил или ответил ошибкой — повтор безопасен. */
+data object OperatorUnavailable : ShopError {
+    override val code: String = "OPERATOR_UNAVAILABLE"
+    override val status: HttpStatusCode = HttpStatus.SERVICE_UNAVAILABLE
+    override val message: String = "Платёжный оператор недоступен. Повторите запрос позже."
+}
+
+/** Пополнение не найдено или принадлежит другому покупателю. */
+data class TopupNotFound(val topupId: String) : ShopError {
+    override val code: String = "TOPUP_NOT_FOUND"
+    override val status: HttpStatusCode = HttpStatus.NOT_FOUND
+    override val message: String = "Пополнение не найдено."
+    override val details: Map<String, Any?> = mapOf("topup_id" to topupId)
+}
+
+/** Пополнение уже в конечном статусе: подтверждение не имеет смысла. */
+data class TopupAlreadyCompleted(val topupStatus: String) : ShopError {
+    override val code: String = "TOPUP_ALREADY_COMPLETED"
+    override val status: HttpStatusCode = HttpStatus.CONFLICT
+    override val message: String = "Пополнение уже завершено."
+    override val details: Map<String, Any?> = mapOf("status" to topupStatus)
+}
+
+/** Подпись `X-Operator-Signature` отсутствует или не сходится с телом. */
+data object WebhookSignatureInvalid : ShopError {
+    override val code: String = "INVALID_SIGNATURE"
+    override val status: HttpStatusCode = HttpStatus.UNAUTHORIZED
+    override val message: String = "Неверная подпись вебхука."
+}
+
+/** Тело вебхука больше допустимого предела: читаем не больше лимита до проверки подписи. */
+data object WebhookPayloadTooLarge : ShopError {
+    override val code: String = "WEBHOOK_TOO_LARGE"
+    override val status: HttpStatusCode = HttpStatus.PAYLOAD_TOO_LARGE
+    override val message: String = "Тело вебхука слишком большое."
+}
+
 /** Неожиданная ошибка: наружу уходит только общий текст, подробности остаются в журнале. */
 data object InternalError : ShopError {
     override val code: String = "INTERNAL_ERROR"

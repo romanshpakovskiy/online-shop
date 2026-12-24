@@ -7,6 +7,8 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.http.converter.HttpMessageNotReadableException
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.resource.NoResourceFoundException
 
 /**
@@ -57,4 +59,16 @@ internal class ApiExceptionHandler {
             details = mapOf("method" to ex.method, "path" to request.requestURI),
         ),
     )
+
+    /** Тело запроса не читается как JSON нужной формы: подробности Jackson остаются в журнале. */
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun onUnreadableBody(ex: HttpMessageNotReadableException): ResponseEntity<ApiErrorBody> {
+        log.atWarn().setCause(ex).log("Тело запроса не читается")
+        return MalformedRequestBody.toResponseEntity()
+    }
+
+    /** Параметр пути или запроса неверного типа — ошибка клиента, не 500. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException::class)
+    fun onTypeMismatch(ex: MethodArgumentTypeMismatchException): ResponseEntity<ApiErrorBody> =
+        InvalidRequest(field = ex.name).toResponseEntity()
 }
