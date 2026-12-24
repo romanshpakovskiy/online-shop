@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-06 «Режимы сбоев мока» (запрос №7), T-05 «Пополнения и вебхуки» (запрос №8)
+Готово к слиянию: T-08 «Заказы, оплата, история» (запрос №9) · в работе: T-07 «Сверка»
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -33,8 +33,9 @@
 Реализация идёт по этапам плана; по каждой готовой задаче — коммит и запрос на слияние (правило
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
-принят), T-09 «Экраны интерфейса» (запрос №6 принят). Готово к слиянию: T-06 «Режимы сбоев мока»
-(запрос №7), T-05 «Пополнения и вебхуки» (запрос №8). В работе: нет; дальше — T-07, T-08.
+принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
+T-05 «Пополнения и вебхуки» (запрос №8 принят). Готово к слиянию: T-08 «Заказы, оплата, история»
+(запрос №9). В работе: T-07 «Сверка».
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -53,10 +54,12 @@
     в разделе «T-06 … Ворота — ведущий»;
     T-05 — `./gradlew :shop-api:check --rerun-tasks` (30 тестов PASSED, вкл. AC-01/03/04/07) и
     `make check` на стеке T-06+T-05 — в разделе «T-05 … Ворота — ведущий»;
+    T-08 — `./gradlew :shop-api:check --rerun-tasks` (45 тестов PASSED, вкл. AC-09/10/11/12, Flyway
+    demo-профиль и гонку оплаты одного заказа) — в разделе «T-08 … Ворота — ведущий»;
     `make check` целиком с интеграционными сценариями появится к задаче T-10.
 
 Открыто:
-- T-06 (запрос №7) и T-05 (запрос №8, ветка `feat/t05-topups-webhooks` поверх T-06) готовы к слиянию;
+- T-08 готов к слиянию (запрос №9, ветка `feat/t08-orders-history`); T-07 в работе;
 - T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
@@ -66,8 +69,9 @@
   могут упасть с «No space left on device»;
 - сессии выгружены: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`,
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json` и
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json` (санитизированы).
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json` и
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json` (санитизированы).
 
 ## Ход работы
 
@@ -106,6 +110,8 @@
 | 24.12 15:14 | Запрос №7 под T-06 | `feat/t06-fault-modes`, <https://github.com/romanshpakovskiy/online-shop/pull/7> |
 | 24.12 15:20 | T-05 реализована и проверена | 30 тестов PASSED, ревью `approve with comments`, замечания исправлены |
 | 24.12 15:24 | Запрос №8 под T-05 | `feat/t05-topups-webhooks` (поверх T-06), <https://github.com/romanshpakovskiy/online-shop/pull/8> |
+| 24.12 15:25 | T-08 реализована и проверена | 45 тестов PASSED, ревью `approve with comments`, замечания исправлены |
+| 24.12 15:34 | Запрос №9 под T-08 | `feat/t08-orders-history`, <https://github.com/romanshpakovskiy/online-shop/pull/9> |
 
 ## Мокапы — ведущий
 
@@ -1791,3 +1797,64 @@ $120,00`, переход на шаг 2, оплата и переход на би
   <https://github.com/romanshpakovskiy/online-shop/pull/8>.
 - `docs/TRACEABILITY.md`: добавлены AC-01, AC-03, AC-04, AC-07 и NFR-02 (механика).
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json`.
+
+## T-08 «Заказы, оплата, история» — ведущий (2026-12-24 15:15–15:34)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+В `shop-api/` реализованы заказы, оплата с внутреннего баланса, история и демо-данные (T-08):
+
+- `orders/` — `GET /api/orders`, `GET /api/orders/{id}` в пределах `X-Customer-Id`; чужой/неизвестный
+  заказ — 404 `ORDER_NOT_FOUND`, состав из JSONB и поля по `web/src/api/types.ts`.
+- `payments/` — `POST /api/orders/{id}/payment` + `Idempotency-Key`: одна транзакция, условное
+  списание `UPDATE accounts … WHERE balance_minor >= :amount RETURNING balance_minor`, отклонённая
+  попытка `DECLINED` сохраняется, успешная — `SUCCEEDED`, переход заказа `NEW → PAID` условным UPDATE,
+  проводка леджера `ORDER_PAYMENT` с отрицательной суммой и остатком после; повтор ключа — 200 тот же
+  результат, 409 `INSUFFICIENT_FUNDS` с `missing_minor = total − available` (в обработке не входит),
+  409 `ORDER_ALREADY_PAID`, 409 `IDEMPOTENCY_KEY_REUSED`; метрика `payments_declined_total`.
+- `history/` — `GET /api/history?type=&from=&to=&limit=&cursor=`: `HistoryPage` по `types.ts`, UNION
+  пополнений и оплат, остаток из леджера (null для PROCESSING/FAILED/DECLINED), пометка восстановленных
+  (`source = RECONCILIATION`), `restored_30d`, фильтры, keyset-курсор `(occurred_at, type, ref_id)`
+  новыми сверху, стабильные 400 на неверные параметры.
+- Демо-данные — `resources/db/seed/V900__demo_data.sql` и `application-demo.yml` (каталог `db/seed`
+  только в профиле `demo`): Роман $100 и два неоплаченных заказа по $80, в истории — восстановленное
+  сверкой пополнение $100 (цикл 501); Алиса $250 и её пополнение; леджер согласован с балансами,
+  последовательности сдвинуты.
+- Тесты: `AC-09 — оплата списывает, повтор ключа не списывает второй раз`,
+  `AC-10 — две одновременные оплаты: ровно одна успешна` (общий `CyclicBarrier`, 20 раундов),
+  `AC-11 — в обработке не входит в доступное, недостающая сумма верна`,
+  `AC-12 — история показывает остаток после каждой операции`, гонка одного ключа, гонка оплаты одного
+  заказа разными ключами, уже оплаченный заказ, фильтры/курсор/`restored_30d`, демо-данные и профиль;
+  каждый сценарий заканчивается `assertBalanceInvariant()`.
+
+### Ревью — code-reviewer и исправления
+
+Вердикт: **approve with comments**. Исправлено до ворот:
+
+- **Демо-профиль проверяется поведением, а не подстрокой:** `DemoSeedTest` читает
+  `spring.flyway.locations` из `application-demo.yml` и прогоняет Flyway с этими каталогами на
+  отдельной схеме, проверяя применение V900, состав демо-строк и инвариант леджера.
+- **Добавлен тест гонки одного заказа с двумя разными ключами** (баланс $200, заказ $80): один 201,
+  один 409 `ORDER_ALREADY_PAID`, списание одно, баланс $120.
+- `docs/TRACEABILITY.md` обновлён строками AC-09…AC-12 (включая серверные тесты и интерфейс).
+- Передано дальше: ротация `Idempotency-Key` на клиенте после отклонённой оплаты (T-09/T-12);
+  проверка совпадения баланса с `GET /api/history` внутри AC-10 (покрыто AC-12).
+
+### Ворота — ведущий
+
+    $ ./gradlew :shop-api:check --rerun-tasks
+    PaymentApiTest > AC-09 — оплата списывает, повтор ключа не списывает второй раз() PASSED
+    PaymentApiTest > AC-10 — две одновременные оплаты: ровно одна успешна PASSED
+    PaymentApiTest > AC-11 — в обработке не входит в доступное, недостающая сумма верна() PASSED
+    PaymentApiTest > две оплаты одного заказа разными ключами — одна успешна, вторая ORDER_ALREADY_PAID, списание одно() PASSED
+    HistoryApiTest > AC-12 — история показывает остаток после каждой операции() PASSED
+    DemoSeedTest > демо-данные согласованы с леджером и инвариант баланса выполнен() PASSED
+    DemoSeedTest > демо-данные не применяются без профиля demo, а профиль demo применяет V900 через Flyway() PASSED
+    ... всего 45 тестов PASSED
+    BUILD SUCCESSFUL in 45s
+    exit 0
+
+- Ветка `feat/t08-orders-history`, запрос №9: <https://github.com/romanshpakovskiy/online-shop/pull/9>.
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json`.
