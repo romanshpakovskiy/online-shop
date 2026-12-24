@@ -43,3 +43,15 @@ webhook:
     max-attempts: 5
     # Пятая неудачная попытка переводит событие в DEAD, поэтому пауз ровно четыре.
     retry-delays: 1s,5s,30s,2m
+
+# Сверка с оператором (ADR-0003); значения по умолчанию — в @ConfigurationProperties.
+reconciliation:
+  interval: 20s
+  overlap: 5m
+  stale-run-timeout: 60s
+  stuck-topup-threshold: 10m
+  stuck-topup-batch-size: 100
+  operator-page-size: 500
+  refresh-limit: 2s
+  runs-default-limit: 50
+  runs-max-limit: 200
