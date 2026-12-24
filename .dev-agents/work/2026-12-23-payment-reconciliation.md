@@ -2102,3 +2102,28 @@ PR №10 (T-07) и №12 (T-10) в GitHub Actions показали красны�
 Финальный `make check` выявил плавающий тест `TopupPage.test.tsx` (`$130,00` проверялся до
 загрузки счёта); ожидание переведено на `findByText`. Повторный `make check`: Gradle BUILD
 SUCCESSFUL, web — 10 файлов / 34 теста PASSED.
+
+## Исправления по скриншотам: наложения, покупка из каталога, история рядом с балансом (2026-12-24 21:40–21:46)
+
+Замечания пользователя: наложения записей в заказах и на экране оплаченного заказа; товары каталога
+без действия; история доступна только с экрана оплаченного заказа.
+
+- **Наложения:** карточка заказа в `OrdersPage` получила класс `order-card` и собственную сетку
+  `46px minmax(0,1fr) auto auto` (дата оплаты не наезжает на сумму, на мобильном — перенос строки);
+  в `OrderPayPage` кнопки в карточке «Оплачен» растягиваются на ширину панели и переносятся
+  (`flex-wrap`, `flex: 1 1 100%`) вместо выхода за границу.
+- **Каталог с действием:** `POST /api/orders` с `X-Customer-Id` и `{"product_id":"1"}` создаёт
+  неоплаченный заказ из товара каталога (201, 404 `PRODUCT_NOT_FOUND`, 400 `INVALID_REQUEST`).
+  Кнопка «Купить» в карточке товара создаёт заказ и открывает `/orders/{id}/pay`; ошибки показаны на
+  экране. Добавлены `OrderRepository.insertNewOrder`, `OrderService.createFromProduct`,
+  `CreateOrderRequest`, `ProductRepository.findById`, `CatalogService.product`.
+- **История рядом с балансом:** в шапку добавлен пункт «История» (`/balance/history`) сразу после
+  «Баланс»; «Баланс» теперь активен только на пополнении.
+- Тесты: `CatalogApiTest` (создание заказа из товара, 404/400), `CatalogPage.test.tsx` (кнопка
+  «Купить» → POST и переход на оплату), `customer.test.tsx` (пункт «История»); обновлены
+  `docs/architecture.md` §10 и `docs/SPEC.md` §6.
+
+Проверено: `make check` — `BUILD SUCCESSFUL in 1m 2s`, 16 IT PASSED, web 10 файлов / 35 тестов
+PASSED; `./gradlew :shop-api:check --rerun-tasks` — 63 теста PASSED.
+
+Сессия выгружена: `.dev-agents/sessions/2026-12-24-ui-fixes.json`.

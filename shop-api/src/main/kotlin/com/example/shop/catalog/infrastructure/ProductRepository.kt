@@ -30,6 +30,20 @@ internal class ProductRepository(private val jdbc: JdbcClient) {
         .query { rs, _ -> mapRow(rs) }
         .list()
 
+    /** Товар каталога по идентификатору — для оформления заказа из витрины. */
+    fun findById(id: Long): ProductRow? = jdbc
+        .sql(
+            """
+            SELECT id, slug, title, description, category, price_minor
+              FROM products
+             WHERE id = :id
+            """.trimIndent(),
+        )
+        .param("id", id)
+        .query { rs, _ -> mapRow(rs) }
+        .optional()
+        .orElse(null)
+
     private fun mapRow(rs: ResultSet): ProductRow = ProductRow(
         id = rs.getLong("id"),
         slug = rs.getString("slug"),

@@ -108,7 +108,7 @@ export function OrdersPage() {
           ) : (
             <div className="feed">
               {orders.map((order) => (
-                <article className="ev" key={order.id}>
+                <article className="ev order-card" key={order.id}>
                   <Icon name="bag" />
                   <div className="evc">
                     <div className="l1">
@@ -129,7 +129,7 @@ export function OrdersPage() {
                         Оплатить
                       </Link>
                     ) : (
-                      <span className="num">
+                      <span className="order-paid">
                         {order.paid_at === null
                           ? 'Оплачен'
                           : `Оплачен ${formatEventTime(order.paid_at)}`}

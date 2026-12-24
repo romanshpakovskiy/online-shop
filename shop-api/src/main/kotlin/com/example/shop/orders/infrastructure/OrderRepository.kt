@@ -66,6 +66,32 @@ internal class OrderRepository(private val jdbc: JdbcClient) {
         .optional()
         .orElse(null)
 
+    /** Создаёт новый неоплаченный заказ из товаров каталога (оформление с витрины). */
+    fun insertNewOrder(
+        customerId: String,
+        totalMinor: Long,
+        items: List<OrderItem>,
+        createdAt: Instant,
+    ): OrderRow {
+        val itemsJson = json.writeValueAsString(
+            items.map { item -> mapOf("title" to item.title, "amount_minor" to item.amountMinor) },
+        )
+        return jdbc
+            .sql(
+                """
+                INSERT INTO orders (customer_id, status, total_minor, items, created_at)
+                VALUES (:customer_id, 'NEW', :total_minor, CAST(:items AS JSONB), :created_at)
+                RETURNING $COLUMNS
+                """.trimIndent(),
+            )
+            .param("customer_id", customerId)
+            .param("total_minor", totalMinor)
+            .param("items", itemsJson)
+            .param("created_at", JdbcTime.toDb(createdAt))
+            .query { rs, _ -> mapRow(rs) }
+            .single()
+    }
+
     /**
      * Переход NEW → PAID условным UPDATE: заказ оплачивается ровно один раз.
      * Ноль строк — заказ уже оплачен (или не найден у покупателя).

@@ -216,6 +216,15 @@ export class ApiClient {
     return result.data as Order;
   }
 
+  /** Оформить неоплаченный заказ из товара каталога. */
+  async createOrder(productId: string): Promise<Order> {
+    const result = await this.request<Order>('/orders', {
+      method: 'POST',
+      body: { product_id: productId },
+    });
+    return result.data as Order;
+  }
+
   /** Оплата заказа с внутреннего баланса; повтор с тем же ключом не списывает второй раз. */
   async payOrder(id: string, idempotencyKey: string): Promise<Order> {
     const result = await this.request<Order>(`/orders/${encodeURIComponent(id)}/payment`, {

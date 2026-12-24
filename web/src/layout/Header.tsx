@@ -1,5 +1,5 @@
 // Шапка по мокапу design/mockups/variant-4.html: знак магазина без названия,
-// навигация «Каталог, Заказы, Баланс», плашка баланса, аватар с переключателем покупателя.
+// навигация «Каталог, Заказы, Баланс, История», плашка баланса, аватар с переключателем покупателя.
 
 import { Link, useLocation } from 'react-router';
 import { formatMoney } from '../lib/money';
@@ -10,7 +10,8 @@ import { Icon } from './icons';
 const NAV_ITEMS = [
   { to: '/', label: 'Каталог', match: '/' },
   { to: '/orders', label: 'Заказы', match: '/orders' },
-  { to: '/balance/top-up', label: 'Баланс', match: '/balance' },
+  { to: '/balance/top-up', label: 'Баланс', match: '/balance/top-up' },
+  { to: '/balance/history', label: 'История', match: '/balance/history' },
 ] as const;
 
 export function Header() {

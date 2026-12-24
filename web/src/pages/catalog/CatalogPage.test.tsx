@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CustomerProvider } from '../../state/customer';
 import { CatalogPage } from './CatalogPage';
@@ -40,7 +40,10 @@ function renderCatalog() {
   return render(
     <MemoryRouter initialEntries={['/']}>
       <CustomerProvider>
-        <CatalogPage />
+        <Routes>
+          <Route path="/" element={<CatalogPage />} />
+          <Route path="/orders/:id/pay" element={<div>Оплата заказа</div>} />
+        </Routes>
       </CustomerProvider>
     </MemoryRouter>,
   );
@@ -76,6 +79,56 @@ describe('Каталог товаров', () => {
     expect(screen.getByText('$80,00')).toBeTruthy();
     expect(screen.getByText('Аудио')).toBeTruthy();
     expect(screen.getByText('Периферия')).toBeTruthy();
+  });
+
+  it('кнопка «Купить» создаёт заказ и открывает экран оплаты', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+      const url = String(input);
+      if (url.endsWith('/customers')) {
+        return Promise.resolve(jsonResponse(CUSTOMERS));
+      }
+      if (url.endsWith('/account')) {
+        return Promise.resolve(jsonResponse(ACCOUNT));
+      }
+      if (url === '/api/products') {
+        return Promise.resolve(jsonResponse(PRODUCTS));
+      }
+      if (url === '/api/orders' && init?.method === 'POST') {
+        return Promise.resolve(
+          jsonResponse(
+            {
+              id: '77',
+              customer_id: 'roman',
+              status: 'NEW',
+              items: [{ title: 'Беспроводные наушники', amount_minor: 4800 }],
+              total_minor: 4800,
+              created_at: '2026-12-24T10:00:00Z',
+              paid_at: null,
+            },
+            201,
+          ),
+        );
+      }
+      return Promise.resolve(jsonResponse({ code: 'NOT_FOUND', message: 'not found' }, 404));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderCatalog();
+
+    expect(await screen.findByText('Беспроводные наушники')).toBeTruthy();
+    await waitFor(() => {
+      expect((screen.getAllByRole('button', { name: 'Купить' })[0] as HTMLButtonElement).disabled).toBe(
+        false,
+      );
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: 'Купить' })[0]);
+
+    expect(await screen.findByText('Оплата заказа')).toBeTruthy();
+    const orderCall = fetchMock.mock.calls.find(
+      ([input, init]) => String(input) === '/api/orders' && init?.method === 'POST',
+    );
+    expect(orderCall).toBeTruthy();
+    expect(JSON.parse(String(orderCall?.[1]?.body))).toEqual({ product_id: '1' });
   });
 
   it('при ошибке API показывает сообщение и позволяет повторить загрузку', async () => {
