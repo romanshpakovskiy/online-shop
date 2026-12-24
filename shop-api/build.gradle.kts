@@ -44,7 +44,19 @@ dependencies {
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-jdbc-test")
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    // Тестовая база с Testcontainers (T-02): один контейнер PostgreSQL 18 на все тесты;
+    // версий нет — их даёт BOM Spring Boot (Testcontainers 2.x: артефакты с префиксом testcontainers-).
+    // Этой базой пользуются T-05, T-07, T-08.
+    testImplementation("org.springframework.boot:spring-boot-testcontainers")
+    testImplementation("org.testcontainers:testcontainers-junit-jupiter")
+    testImplementation("org.testcontainers:testcontainers-postgresql")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+// Правила detekt: по умолчанию, с точечными отступлениями и обоснованиями в файле конфигурации.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(files("$projectDir/config/detekt/detekt.yml"))
 }
 
 // Интеграционные тесты (ADR-0006): PostgreSQL в Testcontainers, оба приложения в JVM теста.
