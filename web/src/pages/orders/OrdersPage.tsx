@@ -17,6 +17,18 @@ function toApiError(caught: unknown): ApiError {
     : new ApiError(0, 'UNKNOWN', 'Не удалось загрузить заказы.');
 }
 
+function positionsLabel(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) {
+    return `${count} позиция`;
+  }
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} позиции`;
+  }
+  return `${count} позиций`;
+}
+
 export function OrdersPage() {
   const { api, customer, customersStatus } = useCustomer();
   const customerId = customer?.id ?? null;
@@ -108,7 +120,10 @@ export function OrdersPage() {
           ) : (
             <div className="feed">
               {orders.map((order) => (
-                <article className="ev order-card" key={order.id}>
+                <article
+                  className={`ev order-card ${order.status === 'PAID' ? 'paid' : 'unpaid'}`}
+                  key={order.id}
+                >
                   <Icon name="bag" />
                   <div className="evc">
                     <div className="l1">
@@ -119,23 +134,18 @@ export function OrdersPage() {
                       </span>
                     </div>
                     <span>
-                      {formatEventTime(order.created_at)} · {order.items.length} поз.
+                      {positionsLabel(order.items.length)} · создан{' '}
+                      {formatEventTime(order.created_at)}
                     </span>
                   </div>
                   <b className="num">{formatMoney(order.total_minor)}</b>
-                  <div className="ba order-action">
-                    {order.status === 'NEW' ? (
+                  {order.status === 'NEW' && (
+                    <div className="ba order-action">
                       <Link className="btn sec btn-small" to={`/orders/${order.id}/pay`}>
                         Оплатить
                       </Link>
-                    ) : (
-                      <span className="order-paid">
-                        {order.paid_at === null
-                          ? 'Оплачен'
-                          : `Оплачен ${formatEventTime(order.paid_at)}`}
-                      </span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>

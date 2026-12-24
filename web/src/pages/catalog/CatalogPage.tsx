@@ -71,7 +71,6 @@ export function CatalogPage() {
       <div className="th">
         <div>
           <h2 className="h2">Каталог</h2>
-          <span className="mut">Товары демо-магазина — оплата заказа с внутреннего баланса</span>
         </div>
       </div>
 

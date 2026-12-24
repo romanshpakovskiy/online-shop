@@ -75,6 +75,8 @@ describe('Билет пополнения', () => {
     expect(await screen.findByText(/\$20,00 → \$70,00/)).toBeTruthy();
     expect(screen.getAllByText('Зачислено').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/\$70,00 → \$120,00/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Вернуться в магазин' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Проверить сейчас' })).toBeNull();
   });
 
   it('клик «Проверить сейчас» показывает спиннер до терминального статуса и шлёт один POST', async () => {
@@ -137,10 +139,10 @@ describe('Билет пополнения', () => {
     releaseCredit = true;
     expect(await screen.findByText('Зачислено')).toBeTruthy();
     await waitFor(() => {
-      const button = screen.getByRole('button', { name: 'Проверить сейчас' }) as HTMLButtonElement;
-      expect(button.disabled).toBe(false);
-      expect(button.querySelector('.spinner')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Проверить сейчас' })).toBeNull();
+      expect(document.querySelector('.spinner')).toBeNull();
     });
+    expect(screen.getByRole('link', { name: 'Вернуться в магазин' })).toBeTruthy();
     expect(refreshCalls).toBe(1);
   });
 

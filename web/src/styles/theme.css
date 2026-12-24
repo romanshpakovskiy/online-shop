@@ -71,8 +71,9 @@ a { color: inherit; }
 
 /* Шаги пошагового процесса */
 .steps { display: flex; align-items: center; margin-bottom: 20px; }
-.steps .s { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 600; white-space: nowrap; }
-.steps .s i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1.5px solid var(--line); font-style: normal; font-size: 14px; }
+.steps .s { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 600; line-height: 1; white-space: nowrap; }
+.steps .s .lbl { display: inline-flex; align-items: center; line-height: 1; }
+.steps .s i { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 1.5px solid var(--line); font-style: normal; font-size: 14px; line-height: 1; }
 .steps .s.done i { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); }
 .steps .s.on { color: var(--ink); }
 .steps .s.on i { background: var(--acc); border-color: var(--acc); color: #fff; }
