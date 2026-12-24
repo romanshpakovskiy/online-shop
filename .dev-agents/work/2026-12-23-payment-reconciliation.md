@@ -35,7 +35,8 @@
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
 T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят).
-Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11). В работе: T-10.
+Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11), T-10
+«Интеграционные сценарии» (запрос №12). В работе: нет; дальше — T-11.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -60,11 +61,13 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
     AC-06/07/08 и NFR-02 сверки) — в разделе «T-07 … Ворота — ведущий»;
     CI — `make check` после добавления workflow (Gradle 67s, web 32 теста), YAML разобран и проверен
     вручную — в разделе «CI … Ворота — ведущий»;
-    `make check` целиком с интеграционными сценариями станет обязательной проверкой после T-10.
+    T-10 — `./gradlew :shop-api:integrationTest --rerun-tasks` (16 тестов PASSED, 59s), включая
+    флагманский AC-07 — в разделе «T-10 … Ворота — ведущий»;
+    `make check` целиком с интеграционными сценариями — в CI и локально на стеке T-07+T-10.
 
 Открыто:
-- T-07 (запрос №10) и CI (запрос №11) готовы к слиянию; изменения CI подтянуты в ветку T-07 для
-  обкатки workflow;
+- T-07 (запрос №10), CI (запрос №11) и T-10 (запрос №12) готовы к слиянию; изменения CI подтянуты в
+  ветки T-07 и T-10 для обкатки workflow;
 - T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
@@ -76,8 +79,10 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json`,
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json` и
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json` (санитизированы).
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t10.json` и
+  `.dev-agents/sessions/2026-12-24-ci-github-actions.json` (санитизированы).
 
 ## Ход работы
 
@@ -120,6 +125,10 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
 | 24.12 15:34 | Запрос №9 под T-08 | `feat/t08-orders-history`, <https://github.com/romanshpakovskiy/online-shop/pull/9> |
 | 24.12 15:38 | T-07 реализована и проверена | 44 теста PASSED, ревью `request changes`, замечания исправлены |
 | 24.12 15:42 | Запрос №10 под T-07 | `feat/t07-reconciliation` (поверх T-08), <https://github.com/romanshpakovskiy/online-shop/pull/10> |
+| 24.12 15:47 | CI и pre-merge проверки | `.github/workflows/check.yml`, ADR-0007, `docs/CI.md`; `make check` зелёный |
+| 24.12 15:50 | Запрос №11 под CI | `ci/github-actions`, <https://github.com/romanshpakovskiy/online-shop/pull/11> |
+| 24.12 15:55 | T-10 реализована и проверена | 16 IT PASSED; ревью `approve with comments`, гонка чтения RUNNING и тайминги исправлены |
+| 24.12 15:58 | Запрос №12 под T-10 | `feat/t10-integration-tests` (с CI), <https://github.com/romanshpakovskiy/online-shop/pull/12> |
 
 ## Мокапы — ведущий
 
@@ -1972,3 +1981,67 @@ $120,00`, переход на шаг 2, оплата и переход на би
   `main` после слияния CI проверит текущий `main`, а PR №10 и последующие получат workflow в своих
   ветках.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-ci-github-actions.json`.
+
+## T-10 «Интеграционные сценарии» — ведущий (2026-12-24 15:50–15:58)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+В `shop-api/src/integrationTest/` (и точечно в `shop-api/build.gradle.kts` — integrationTest получил
+main-вывод своего модуля для запуска `ShopApiApplication` в JVM) написано 16 интеграционных тестов
+на реальной PostgreSQL 18 в Testcontainers с обоими приложениями в JVM теста:
+
+- `it/IntegrationTestBase.kt` — отдельные базы `shop` и `operator`, запуск обоих контекстов на
+  случайных портах и по настоящему HTTP, перезапуск `shop-api` на той же базе, чистка баз,
+  фикстуры покупателя/заказа/баланса, `support/BalanceInvariant.kt` в конце каждого теста.
+- `TopupFlowIT.kt` — AC-01, AC-02 (ETag/304 и смена этапов), AC-03 (реальный вебхук мока, источник
+  WEBHOOK), AC-04, AC-05; `ReconciliationIT.kt` — AC-06 (автоцикл, MANUAL, лимит), флагманский
+  `AC-07 — потерянный во время перезапуска вебхук восстановлен сверкой, поздний повтор не меняет
+  баланс`, AC-08; `OrderPaymentIT.kt` — AC-09, AC-10 (барьер, 20 раундов), AC-11;
+  `HistoryIT.kt` — AC-12; `WebhookEndpointIT.kt` — AC-03 (подпись) и AC-07 (события не по порядку
+  и повторы).
+- `support/` — HTTP-клиенты магазина и мока, подпись вебхуков, ожидание без фиксированных пауз,
+  изоляция Flyway-миграций двух модулей (одинаковый classpath-каталог `db/migration`).
+
+### Ревью — code-reviewer и исправления
+
+Вердикт: **approve with comments**. Исправлено до ворот:
+
+- **Гонка чтения `RUNNING`-запуска сразу после зачисления:** в `ReconciliationIT` теперь ждём
+  завершения цикла (`status = DONE`) перед проверкой полей запуска и перед перезапуском в AC-08.
+- **AC-02:** ожидание перехода в `CREDITED` ограничено 5 секундами в соответствии с критерием.
+- **Тест лимита refresh:** магазин перезапускается с окном лимита 30 с, чтобы тест не зависел от
+  времени первого HTTP-вызова.
+- Передано дальше: TOCTOU выбора свободного порта (старт магазина на порту 0) и порядок
+  classpath-ресурсов `application.yml` — потенциальный рефакторинг тестовой базы; визуальная часть
+  AC-02/AC-13 — T-09/web; IT-ссылки добавлены в `docs/TRACEABILITY.md`.
+
+### Ворота — ведущий
+
+    $ ./gradlew :shop-api:integrationTest --rerun-tasks
+    HistoryIT > AC-12 — история показывает остаток после каждой операции() PASSED
+    OrderPaymentIT > AC-09 — оплата списывает, повтор ключа не списывает второй раз() PASSED
+    OrderPaymentIT > AC-10 — две одновременные оплаты: ровно одна успешна PASSED
+    OrderPaymentIT > AC-11 — в обработке не входит в доступное, недостающая сумма верна() PASSED
+    ReconciliationIT > AC-06 — сверка восстанавливает пропущенное пополнение и записывает цикл() PASSED
+    ReconciliationIT > AC-08 — восстановленные доступны списком с номером цикла и временем() PASSED
+    ReconciliationIT > AC-07 — потерянный во время перезапуска вебхук восстановлен сверкой, поздний повтор не меняет баланс() PASSED
+    ReconciliationIT > AC-06 — ручная проверка «Проверить сейчас» зачисляет пополнение запуском MANUAL() PASSED
+    ReconciliationIT > AC-06 — повторная ручная проверка сверх лимита не обращается к оператору() PASSED
+    TopupFlowIT > AC-05 — оба канала мока дают согласованные сведения о платеже() PASSED
+    TopupFlowIT > AC-04 — отказ оператора ставит «Не прошло», баланс не меняется() PASSED
+    TopupFlowIT > AC-01 — повтор ключа не создаёт второе пополнение() PASSED
+    TopupFlowIT > AC-02 — опрос состояния получает новый этап по ETag и 304 без изменений() PASSED
+    TopupFlowIT > AC-03 — вебхук зачисляет с источником «вебхук», сверка не участвует() PASSED
+    WebhookEndpointIT > AC-07 — подписанные события не по порядку и повторно не меняют зачисленный баланс() PASSED
+    WebhookEndpointIT > AC-03 — вебхук с верной подписью зачисляет, неверная подпись отклоняется без записи() PASSED
+    16 tests completed, 0 failed
+    BUILD SUCCESSFUL in 59s
+    exit 0
+
+- Ветка `feat/t10-integration-tests` (с CI-коммитом `1a6ff76` для обкатки workflow), запрос №12:
+  <https://github.com/romanshpakovskiy/online-shop/pull/12>.
+- `docs/TRACEABILITY.md`: добавлен NFR-03, обновлены AC-06/NFR-02, добавлен блок интеграционных
+  сценариев T-10.
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t10.json`.
