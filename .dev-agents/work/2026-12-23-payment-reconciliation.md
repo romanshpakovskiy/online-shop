@@ -77,6 +77,7 @@
 | 24.12 08:35 | Ворота T-01 — ведущий | все пять зелёные в чистой копии коммита; задача принята |
 | 24.12 08:37 | T-02 и T-03 — запуск | параллельно, дорожки A и B |
 | 24.12 08:38 | Правило — пользователь | коммит и запрос под каждую готовую задачу |
+| 24.12 08:41 | Запрос №3 под T-01 | `2db566e`, `6304fcd` в `feat/t01-build-and-run` |
 
 ## Мокапы — ведущий
 
@@ -1283,4 +1284,184 @@ web/ и .dev-agents/ в коммит не вошли.
 Порядок веток: у каждой задачи своя ветка `feat/tNN-…`, запрос — в `main`. Ветки идут одна поверх
 другой в порядке готовности, поэтому пока предыдущий запрос не принят, новый показывает и его коммит;
 после принятия дифф сужается сам. Журнал и правки документов уходят отдельным коммитом в ветке задачи.
+
+## Запрос под T-01 — ведущий (2026-12-24 08:41)
+
+Ветка `feat/t01-build-and-run` (ответвлена от коммита `2db566e`), запрос №3 в `main`:
+<https://github.com/romanshpakovskiy/online-shop/pull/3>.
+
+- `2db566e` «T-01: каркас сборки и запуска» — 30 файлов, 919 строк.
+- `6304fcd` «Record T-01 in the work journal» — этот журнал: отчёт T-01, ворота ведущего, передачи
+  следующим задачам, правило о коммитах.
+
+Основа — `main`: запрос №2 (T-04) уже принят, дифф содержит только T-01. Локальная `main` подтянута к
+`origin/main` (`2b0e2f7`). Рабочее дерево осталось в ветке `feat/t01-build-and-run`; в ней работают T-02,
+T-03 и T-09, их правки не закоммичены.
+
+    $ gh api repos/romanshpakovskiy/online-shop/pulls/3
+    #3 open feat/t01-build-and-run -> main | changed=31 +1221 -13 | commits=2
+
+## Остановка T-09 по отсутствию прогресса — ведущий (2026-12-24 08:47)
+
+Система сообщила: агент T-09 работает 22 минуты, последние 15 минут нет ни запроса к модели, ни
+завершённого вызова (последний — 08:31:34). Проверка ведущего: в `web/` не изменён ни один файл с
+возобновления в 08:24, процессов задачи нет — сервера разработки, тестов и сборок не запущено, ждать не
+чего, кроме ответа на вопрос или зависшего запроса.
+
+Агент остановлен и возобновлён с тем же контекстом и инструкцией: в фоновом режиме не задавать вопросов
+пользователю (`AskUserQuestion`, режим планирования), решения принимать самому и выносить сомнения в
+отчёт; сервер разработки запускать в фоне. Та же инструкция отправлена работающим T-02 и T-03; далее она
+входит в общую часть каждого задания.
+
+## Указание: новые задачи не запускать — пользователь (2026-12-24 08:50)
+
+> новых задач в работу пока не бери, пусть завершатся те, что сейчас выполняются
+
+В работе остаются T-02, T-03 и T-09. По завершении каждой — ворота ведущего, коммит и запрос на слияние
+(это завершение текущущих задач, а не новая работа). Этап B (T-05…T-08) и этап C не запускаются, пока
+пользователь не даст отдельного указания.
+
+## Перезапуск T-09 свежим агентом — ведущий (2026-12-24 09:03)
+
+После возобновления в 08:47 агент T-09 снова 15 минут не сделал ни запроса к модели, ни вызова — ни
+одного изменённого файла в `web/`, процессов нет. Возобновление того же агента не помогает; агент
+остановлен, задача запущена заново свежим агентом с полным заданием. В задание добавлены правила для
+фоновых агентов: не задавать вопросов пользователю, не читать `node_modules/` и lock-файл, большие файлы
+читать по частям, сервер разработки держать в фоне; порядок работы — экраны и API, затем тесты, затем
+браузерная проверка.
+
+На этот момент T-02 и T-03 идут с опережением: у обеих написаны миграции `V1`, пакеты признаков и тесты.
+
+## T-02 «Скелет shop-api» — отчёт инженера (2026-12-24 09:06)
+
+Сохранён целиком.
+
+### Изменения (все — внутри `shop-api/`)
+
+Создано:
+
+- `shop-api/src/main/resources/db/migration/V1__shop_schema.sql` — вся схема базы `shop`
+- `shop-api/src/main/kotlin/com/example/shop/shared/ShopError.kt` — запечатанные ошибки (sealed)
+- `shop-api/src/main/kotlin/com/example/shop/shared/Outcome.kt` — запечатанный результат `Ok | Err`
+- `shop-api/src/main/kotlin/com/example/shop/shared/ErrorResponses.kt` — `ApiErrorBody` + единое
+  преобразование ошибки в ответ
+- `shop-api/src/main/kotlin/com/example/shop/shared/ApiExceptionHandler.kt` — единый обработчик
+  неожиданных ошибок (лог раз, наружу — общий текст)
+- `shop-api/src/main/kotlin/com/example/shop/shared/TopupAmounts.kt` — `validateTopupAmount`
+  (500…200 000 минорных)
+- `shop-api/src/main/kotlin/com/example/shop/account/api/` — `AccountController`, `CustomersController`,
+  `AccountJson`
+- `shop-api/src/main/kotlin/com/example/shop/account/logic/` — `AccountService`, `AccountViews`
+- `shop-api/src/main/kotlin/com/example/shop/account/infrastructure/AccountRepository.kt` — `JdbcClient`,
+  явный параметризованный SQL
+- `shop-api/src/test/kotlin/com/example/shop/support/ShopPostgres.kt` — один контейнер
+  `postgres:18-alpine` на всю JVM (синглтон)
+- `shop-api/src/test/kotlin/com/example/shop/support/IntegrationTestBase.kt` — Spring-контекст на
+  контейнере + MockMvc + `resetDatabase()` + помощники `insertCustomer`/`insertTopup`
+- тесты: `support/DatabaseSchemaTest.kt`, `account/api/AccountApiTest.kt`,
+  `account/api/CustomersApiTest.kt`
+- `shop-api/config/detekt/detekt.yml`
+
+Изменено: `shop-api/build.gradle.kts` (Testcontainers-зависимости, блок `detekt`), `application.yml`
+(Jackson `SNAKE_CASE`), удалён `.gitkeep` из каталога миграций. Коммитов нет.
+
+### Решения
+
+- **Таблицы и ключевые ограничения:** `customers(id TEXT PK)`, `accounts(customer_id PK→customers,
+  balance_minor CHECK >= 0)`, `reconciliation_state(id CHECK=1, watermark_updated_at, watermark_seq;
+  строка засеяна в V1)`, `reconciliation_runs(trigger_type CHECK SCHEDULED/MANUAL, status
+  RUNNING/DONE/ERROR, счётчики, CHECK (RUNNING) = (finished_at IS NULL))`, `topups(id BIGINT identity,
+  UNIQUE(customer_id, idempotency_key), operator_operation_id UNIQUE, status/source/method/
+  failure_reason CHECK, CHECK время по статусу, частичный индекс (customer_id) WHERE
+  status='PROCESSING', FK→reconciliation_runs)`, `orders(status NEW/PAID, items JSONB, CHECK (PAID) =
+  (paid_at IS NOT NULL), индекс (customer_id, status))`, `payments(UNIQUE(customer_id,
+  idempotency_key), частичный UNIQUE (order_id) WHERE status='SUCCEEDED')`, `ledger_entries(сумма со
+  знаком CHECK <> 0, balance_after_minor >= 0, CHECK «ровно одна ссылка по типу», частичные UNIQUE
+  topup_id/payment_id, индекс (customer_id, id DESC))`, `webhook_events(operator_event_id UNIQUE,
+  status QUEUED/DEAD, result OK/UNKNOWN, частичный индекс очереди)`. Имена колонок сверены с SQL §6
+  (`TopupCreditor` и оплата заказа) — совпадают.
+- **Коды ошибок:** `CUSTOMER_HEADER_REQUIRED` (400), `CUSTOMER_NOT_FOUND` (404, details `customer_id`),
+  `AMOUNT_OUT_OF_RANGE` (422, details `amount_minor/min_minor/max_minor`), `INTERNAL_ERROR` (500) +
+  каркасные `NOT_FOUND` (404) и `METHOD_NOT_ALLOWED` (405) для несуществующих путей и методов — иначе
+  они попадали бы в 500 и шумели в журнале.
+- **JSON — по `types.ts`:** глобальный `spring.jackson.property-naming-strategy: SNAKE_CASE`;
+  идентификаторы в API — строки; ключи в `details` заданы уже snake_case (стратегия не действует на
+  ключи map).
+- **Слои:** api → logic → infrastructure, модели хранения (`*Row`) ≠ логики (`*View`) ≠ API (`*Json`),
+  явные преобразования.
+- **Testcontainers 2.0.5 из BOM:** артефакты называются
+  `org.testcontainers:testcontainers-junit-jupiter` и `…:testcontainers-postgresql`; `PostgreSQLContainer`
+  в 2.x не-generic, пакет `org.testcontainers.postgresql`; `@DynamicPropertySource` в Spring Framework 7
+  переехал в `org.springframework.test.context`.
+
+### Чем проверено
+
+`./gradlew :shop-api:check` — **BUILD SUCCESSFUL**; detekt без замечаний; тесты:
+
+    ShopApiApplicationTest > application is annotated as a Spring Boot application() PASSED
+    DatabaseSchemaTest > контекст поднимается на настоящей PostgreSQL и применяет миграцию V1() PASSED
+    DatabaseSchemaTest > миграция V1 создаёт все таблицы базы shop() PASSED
+    DatabaseSchemaTest > водяной знак сверки существует в единственном экземпляре() PASSED
+    AccountApiTest > баланс и сумма пополнений в обработке возвращаются выбранному покупателю() PASSED
+    AccountApiTest > запрос без заголовка X-Customer-Id отклоняется с 400 CUSTOMER_HEADER_REQUIRED() PASSED
+    AccountApiTest > неизвестный покупатель — 404 CUSTOMER_NOT_FOUND с деталями() PASSED
+    AccountApiTest > пустой заголовок X-Customer-Id считается отсутствующим() PASSED
+    CustomersApiTest > список демо-покупателей возвращается из базы() PASSED
+
+Повторный прогон после всех правок — `BUILD SUCCESSFUL in 3s` (6 tasks up-to-date).
+
+### Не проверено
+
+- Корневой `./gradlew check` в момент отчёта был красный только из-за `:operator-mock:test` — задача T-03
+  дорожки B тогда была в работе; модуль не трогал.
+- Запуск через `docker compose up` (полный стенд) — вне T-02; сервис проверен в JVM на настоящей
+  PostgreSQL через Testcontainers.
+
+### Открытые вопросы (что знать T-05, T-07, T-08, T-10)
+
+1. **Тестовая база:** наследуйте `IntegrationTestBase` (`com.example.shop.support`) — контейнер общий на
+   JVM, `@BeforeEach` стирает все таблицы (`RESTART IDENTITY CASCADE`) и сбрасывает водяной знак;
+   доступны `mockMvc` и `jdbc`; помощники `insertCustomer`/`insertTopup` расширяйте по месту.
+2. **`reconciliation_runs.trigger_type`** — в базе суффикс `_type` (TRIGGER — зарезервированное слово),
+   в JSON поле `trigger` по `types.ts`.
+3. **`webhook_events`** хранит сырой `body` (TEXT) плюс вынесенные `operation_id`, `reference`,
+   `event_type`, `status` (QUEUED/DEAD) и `result` (OK/UNKNOWN) — воркер T-05 читает очередь частичным
+   индексом `WHERE processed_at IS NULL AND status = 'QUEUED'`; DEAD-событие помечайте статусом, не
+   `processed_at`.
+4. **Ошибки:** новые ожидаемые ошибки добавляйте подклассами `ShopError` и возвращайте через
+   `Outcome.Err`; карты деталей — с готовыми snake_case-ключами.
+5. **Testcontainers-имена зависимостей** — линия 2.x (`testcontainers-*`); `@DynamicPropertySource`
+   импортируйте из `org.springframework.test.context`.
+6. **`GET /api/account` без строки счёта** возвращает 0 доступных (LEFT JOIN) — демо-миграция T-08
+   должна создавать строки `accounts` для всех демо-покупателей.
+
+### Ворота — ведущий (2026-12-24 09:07)
+
+Коммит `e3d0a6c` (21 файл, только `shop-api/`), ворота — в чистой копии этого коммита:
+
+    $ ./gradlew :shop-api:check --rerun-tasks
+    AccountApiTest > баланс и сумма пополнений в обработке возвращаются выбранному покупателю() PASSED
+    AccountApiTest > неизвестный покупатель — 404 CUSTOMER_NOT_FOUND с деталями() PASSED
+    AccountApiTest > пустой заголовок X-Customer-Id считается отсутствующим() PASSED
+    AccountApiTest > запрос без заголовка X-Customer-Id отклоняется с 400 CUSTOMER_HEADER_REQUIRED() PASSED
+    CustomersApiTest > список демо-покупателей возвращается из базы() PASSED
+    DatabaseSchemaTest > миграция V1 создаёт все таблицы базы shop() PASSED
+    DatabaseSchemaTest > контекст поднимается на настоящей PostgreSQL и применяет миграцию V1() PASSED
+    DatabaseSchemaTest > водяной знак сверки существует в единственном экземпляре() PASSED
+    BUILD SUCCESSFUL in 38s
+    $ ./gradlew check                                   BUILD SUCCESSFUL in 6s
+
+Ведущий прочитал миграцию, общий код ошибок, слой `account` и тестовую базу. Задача принята. Замечания
+ведущего — не блокируют, переданы в следующие задания:
+
+- **Ошибки запроса.** Общий обработчик ловит всё (`Exception`): невалидное тело, ошибку валидации и
+  отсутствие обязательного заголовка сейчас превращаются в 500 `INTERNAL_ERROR` с ошибкой в журнале.
+  Как только появятся тела запросов (T-05), нужны отдельные ответы 400.
+- **Поздний успех.** При переходе FAILED → CREDITED ограничение `topups_status_time` разрешает оставить
+  `failure_reason` заполненным — зачисление должно его очищать, иначе «билет» покажет и причину отказа,
+  и статус «Зачислено».
+- **Порядок покупателей.** `GET /api/customers` сортирует по `id`; интерфейс выбирает первого как
+  текущего. Демо-данные T-08 должны ставить Романа первым.
+- **Разбор инцидентов.** У `webhook_events` нет текста последней ошибки — T-05 при необходимости
+  добавляет отдельной миграцией.
 
