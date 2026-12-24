@@ -12,6 +12,7 @@ import com.example.shop.shared.validateTopupAmount
 import com.example.shop.topups.logic.ConfirmService
 import com.example.shop.topups.logic.CreateTopupCommand
 import com.example.shop.topups.logic.CreateTopupResult
+import com.example.shop.topups.logic.RefreshService
 import com.example.shop.topups.logic.TopupMethod
 import com.example.shop.topups.logic.TopupService
 import com.example.shop.topups.logic.TopupView
@@ -42,6 +43,7 @@ internal const val IF_NONE_MATCH_HEADER = "If-None-Match"
 internal class TopupController(
     private val topupService: TopupService,
     private val confirmService: ConfirmService,
+    private val refreshService: RefreshService,
 ) {
 
     /** `POST /api/topups` + `Idempotency-Key`: 201 новое, 200 повтор ключа, 422 вне $5…$2 000. */
@@ -74,6 +76,26 @@ internal class TopupController(
             return CustomerHeaderRequired.toResponseEntity()
         }
         return when (val outcome = confirmService.confirm(customerId, id)) {
+            is Outcome.Ok -> ResponseEntity.ok(outcome.value.toJson())
+            is Outcome.Err -> outcome.error.toResponseEntity()
+        }
+    }
+
+    /**
+     * `POST /api/topups/{id}/refresh` — «Проверить сейчас»: ручная проверка у оператора
+     * с записью MANUAL в журнал сверки; 200 с текущим пополнением, 404 для чужого и
+     * несуществующего, 503 при недоступном операторе.
+     */
+    @PostMapping("/api/topups/{id}/refresh")
+    fun refresh(
+        @RequestHeader(name = CUSTOMER_ID_HEADER, required = false) customerIdHeader: String?,
+        @PathVariable id: String,
+    ): ResponseEntity<*> {
+        val customerId = customerIdHeader?.trim().orEmpty()
+        if (customerId.isEmpty()) {
+            return CustomerHeaderRequired.toResponseEntity()
+        }
+        return when (val outcome = refreshService.refresh(customerId, id)) {
             is Outcome.Ok -> ResponseEntity.ok(outcome.value.toJson())
             is Outcome.Err -> outcome.error.toResponseEntity()
         }

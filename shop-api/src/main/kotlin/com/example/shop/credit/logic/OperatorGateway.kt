@@ -26,6 +26,49 @@ sealed interface ConfirmOutcome {
     data object Unavailable : ConfirmOutcome
 }
 
+/** Состояние операции в API оператора (docs/architecture.md, §9). */
+enum class OperatorOperationStatus {
+    PENDING,
+    AUTHORIZED,
+    SUCCESS,
+    FAILED,
+}
+
+/** Операция оператора — модель логики: ссылка на пополнение магазина и состояние. */
+data class OperatorOperation(
+    val operationId: String,
+    val reference: String,
+    val amountMinor: Long,
+    val method: String,
+    val status: OperatorOperationStatus,
+    val seq: Long,
+    val createdAt: Instant,
+    val authorizedAt: Instant?,
+    val completedAt: Instant?,
+    val updatedAt: Instant,
+)
+
+/** Исход страницы списка операций, изменённых после момента. */
+sealed interface OperationsPageOutcome {
+    /** Страница операций по возрастанию `(updated_at, seq)` и курсор следующей. */
+    data class Page(val items: List<OperatorOperation>, val nextCursor: String?) : OperationsPageOutcome
+
+    /** Оператор недоступен или вернул нечитаемый ответ — цикл сверки прерывается. */
+    data object Unavailable : OperationsPageOutcome
+}
+
+/** Исход поиска одной операции по ссылке магазина. */
+sealed interface OperationLookupOutcome {
+    /** Операция найдена. */
+    data class Found(val operation: OperatorOperation) : OperationLookupOutcome
+
+    /** Оператор не знает операции по ссылке (404) — платежа не было. */
+    data object NotFound : OperationLookupOutcome
+
+    /** Оператор недоступен или вернул ошибку. */
+    data object Unavailable : OperationLookupOutcome
+}
+
 /**
  * Единственный интерфейс к платёжному оператору (docs/architecture.md, §2).
  * Реальный оператор заменяет реализацию настройкой, не затрагивая балансы и сверку.
@@ -37,4 +80,10 @@ internal interface OperatorGateway {
 
     /** Подтверждение оплаты покупателем; идемпотентно. */
     fun confirm(reference: String): ConfirmOutcome
+
+    /** Страница операций, изменённых не раньше `updatedSince`, с курсором `(updated_at, seq)`. */
+    fun listOperations(updatedSince: Instant, cursor: String?, limit: Int): OperationsPageOutcome
+
+    /** Одна операция по ссылке магазина; 404 — операции нет. */
+    fun findByReference(reference: String): OperationLookupOutcome
 }

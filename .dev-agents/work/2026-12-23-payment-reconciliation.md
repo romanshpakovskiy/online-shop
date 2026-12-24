@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: CI и pre-merge проверки (запрос №11) · в работе: T-07 (запрос №10), T-10
+Готово к слиянию: T-07 «Сверка» (запрос №10) · CI влит в `main` запросом №11
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -34,8 +34,8 @@
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
-T-05 «Пополнения и вебхуки» (запрос №8 принят). Готово к слиянию: T-08 «Заказы, оплата, история»
-(запрос №9). В работе: T-07 «Сверка».
+T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят),
+CI и pre-merge проверки (запрос №11 принят). Готово к слиянию: T-07 «Сверка» (запрос №10). В работе: T-10.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -56,13 +56,15 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
     `make check` на стеке T-06+T-05 — в разделе «T-05 … Ворота — ведущий»;
     T-08 — `./gradlew :shop-api:check --rerun-tasks` (45 тестов PASSED, вкл. AC-09/10/11/12, Flyway
     demo-профиль и гонку оплаты одного заказа) — в разделе «T-08 … Ворота — ведущий»;
+    T-07 — `./gradlew :shop-api:check --rerun-tasks` на стеке T-08+T-07 (59 тестов PASSED, вкл.
+    AC-06/07/08 и NFR-02 сверки) — в разделе «T-07 … Ворота — ведущий»;
     CI — `make check` после добавления workflow (Gradle 67s, web 32 теста), YAML разобран и проверен
     вручную — в разделе «CI … Ворота — ведущий»;
     `make check` целиком с интеграционными сценариями станет обязательной проверкой после T-10.
 
 Открыто:
-- CI готов к слиянию (запрос №11, ветка `ci/github-actions`); T-08 влита в `main` запросом №9;
-- T-07 — PR №10, T-10 — ветка `feat/t10-integration-tests`;
+- T-07 (запрос №10) готов к слиянию; CI влит в `main` запросом №11 и подтянут в ветку T-07
+  слиянием `main`; T-10 — ветка `feat/t10-integration-tests`;
 - T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
@@ -74,7 +76,8 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`,
   `.dev-agents/sessions/2026-12-24-payment-reconciliation-t05.json`,
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json` и
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json` и
   `.dev-agents/sessions/2026-12-24-ci-github-actions.json` (санитизированы).
 
 ## Ход работы
@@ -116,6 +119,8 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
 | 24.12 15:24 | Запрос №8 под T-05 | `feat/t05-topups-webhooks` (поверх T-06), <https://github.com/romanshpakovskiy/online-shop/pull/8> |
 | 24.12 15:25 | T-08 реализована и проверена | 45 тестов PASSED, ревью `approve with comments`, замечания исправлены |
 | 24.12 15:34 | Запрос №9 под T-08 | `feat/t08-orders-history`, <https://github.com/romanshpakovskiy/online-shop/pull/9> |
+| 24.12 15:38 | T-07 реализована и проверена | 44 теста PASSED, ревью `request changes`, замечания исправлены |
+| 24.12 15:42 | Запрос №10 под T-07 | `feat/t07-reconciliation` (поверх T-08), <https://github.com/romanshpakovskiy/online-shop/pull/10> |
 | 24.12 15:47 | CI и pre-merge проверки | `.github/workflows/check.yml`, ADR-0007, `docs/CI.md`; `make check` зелёный |
 | 24.12 15:50 | Запрос №11 под CI | `ci/github-actions`, <https://github.com/romanshpakovskiy/online-shop/pull/11> |
 
@@ -1865,6 +1870,69 @@ $120,00`, переход на шаг 2, оплата и переход на би
 - Ветка `feat/t08-orders-history`, запрос №9: <https://github.com/romanshpakovskiy/online-shop/pull/9>.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t08.json`.
 
+## T-07 «Сверка» — ведущий (2026-12-24 15:20–15:42)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+В `shop-api/` реализована сверка с оператором (T-07, ADR-0003, architecture §8):
+
+- `reconciliation/` — `ReconciliationWorker` (плановый цикл с настраиваемым интервалом),
+  `ReconciliationService`: сессионная `pg_try_advisory_lock` на цикл, зачистка брошенных `RUNNING`
+  в `ERROR` («прерван перезапуском»), чтение операций от водяного знака с перекрытием 5 минут и
+  курсором страницами, проверка зависших пополнений старше 10 минут (до 100 за цикл), зачисление через
+  `TopupCreditor` с источником `RECONCILIATION` и `reconciliation_run_id`, журнал запусков
+  SCHEDULED/MANUAL со счётчиками и метриками `reconciliation_*`.
+- `reconciliation/infrastructure/ReconciliationRepository.kt` — параметризованный SQL водяного знака
+  (только вперёд), stale-циклов, журнала и восстановленных; `ReconciliationController` —
+  `GET /api/reconciliation/runs?limit=` и `GET /api/reconciliation/restored?from=&to=` по `types.ts`.
+- `topups/logic/RefreshService.kt` + `RefreshRateLimiter.kt` — `POST /api/topups/{id}/refresh`
+  («Проверить сейчас»): владение покупателем, лимит раз в 2 секунды (сверх лимита — 200 с текущим
+  состоянием без вызова оператора), запись MANUAL (`DONE`/`ERROR`), 503 при недоступном операторе,
+  поздний успех после «Не прошло» зачисляется. Свежий `PENDING` у оператора не истекает: истечение —
+  только у зависших пополнений в плановом цикле.
+- `credit/` — `OperatorGateway` расширен `listOperations`/`findByReference`, HTTP-реализация с
+  таймаутами и разбором ответов (`OperatorJsonParser`), нечитаемый ответ/курсор — недоступность
+  оператора, а не обрезанное сканирование.
+- Тесты: `AC-06 — сверка восстанавливает пропущенное пополнение и записывает цикл`,
+  `AC-07 — поздний и повторный вебхук не меняют баланс и источник`,
+  `AC-08 — восстановленные доступны списком с номером цикла и временем`,
+  `NFR-02 — цикл, прерванный перезапуском, не блокирует сверку`, перекрытие водяного знака, зависшие
+  пополнения, курсор страниц, занятая advisory-блокировка, refresh-лимит/404/503/свежий PENDING;
+  каждый сценарий заканчивается `assertBalanceInvariant()`.
+
+### Ревью — code-reviewer и исправления
+
+Вердикт первого ревью: **request changes**. Исправлено до ворот:
+
+- **Свежее `PENDING` у оператора при «Проверить сейчас» больше не переводится в `FAILED/EXPIRED`**:
+  ручная проверка вызывает `applyLookup(..., allowExpire = false)`; истечение по возрасту осталось
+  только в проверке зависших. Добавлен тест `проверить сейчас не истекает свежее PENDING у оператора`.
+- **`RefreshRateLimiter`** чистит истёкшие записи, чтобы карта не росла бесконечно.
+- **`RefreshService`** закрывает запись `MANUAL` как `ERROR`, если пополнение исчезло до завершения.
+- **`OperatorJsonParser`** считает нестроковый `next_cursor` недоступностью оператора, а не концом
+  списка.
+- Передано дальше: пагинация `/restored` не входит в контракт §10 (рост ограничен периодом);
+  логирование `list_operations` без `run_id` дублируется ключевым логом сервиса; мёртвые строковые
+  модели можно убрать при рефакторинге; полный перезапуск с циклом и флагманский сценарий — T-10/T-11.
+
+### Ворота — ведущий
+
+    $ ./gradlew :shop-api:check --rerun-tasks   # стек T-08 + T-07
+    ReconciliationFlowTest > AC-06 — сверка восстанавливает пропущенное пополнение и записывает цикл() PASSED
+    ReconciliationFlowTest > AC-07 — поздний и повторный вебхук не меняют баланс и источник() PASSED
+    ReconciliationFlowTest > AC-08 — восстановленные доступны списком с номером цикла и временем() PASSED
+    ReconciliationFlowTest > NFR-02 — цикл, прерванный перезапуском, не блокирует сверку() PASSED
+    RefreshApiTest > проверить сейчас не истекает свежее PENDING у оператора — покупатель ещё может оплатить() PASSED
+    ... всего 59 тестов PASSED на стеке T-08 + T-07 (44 в ветке T-07 поверх T-05)
+    BUILD SUCCESSFUL in 25s
+    exit 0
+
+- Ветка `feat/t07-reconciliation` (поверх T-08; после слияния №9 дифф сузится до T-07), запрос №10:
+  <https://github.com/romanshpakovskiy/online-shop/pull/10>.
+- `docs/TRACEABILITY.md`: добавлен AC-06, обновлены AC-07, AC-08 и NFR-02 (сверка).
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json`.
 ## CI и pre-merge проверки — ведущий (2026-12-24 15:43–15:50)
 
 Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
@@ -1907,3 +1975,15 @@ $120,00`, переход на шаг 2, оплата и переход на би
   `main` после слияния CI проверит текущий `main`, а PR №10 и последующие получат workflow в своих
   ветках.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-ci-github-actions.json`.
+
+### CI: первая обкатка T-07 — ведущий (2026-12-24 16:00)
+
+PR №10 (T-07) и №12 (T-10) в GitHub Actions показали красный `check`: на Linux `Instant.now()` в
+`OperatorStubServer` (`markSucceeded`, `register`, `confirm`) отдаёт наносекунды, PostgreSQL
+`timestamptz` сохраняет микросекунды, и сравнение водяного знака с `operation.updatedAt` в
+`ReconciliationFlowTest > AC-06` падало (`ReconciliationFlowTest.kt:78`). Локально на macOS время
+уже было микросекундным, поэтому проблема не воспроизводилась.
+
+Исправлено в тестовой обвязке без ослабления проверок: `OperatorStubServer` обрезает время оператора
+до микросекунд (`Instant.now().truncatedTo(ChronoUnit.MICROS)`) — как `timestamptz`. Локальный
+`./gradlew :shop-api:check --rerun-tasks` — 59 тестов PASSED, `BUILD SUCCESSFUL in 32s`.

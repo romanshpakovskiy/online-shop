@@ -1,7 +1,9 @@
 package com.example.shop.credit.infrastructure
 
 import com.example.shop.credit.logic.ConfirmOutcome
+import com.example.shop.credit.logic.OperationLookupOutcome
 import com.example.shop.credit.logic.OperatorGateway
+import com.example.shop.credit.logic.OperationsPageOutcome
 import com.example.shop.credit.logic.RegisterOutcome
 import com.example.shop.shared.OperatorProperties
 import java.net.http.HttpClient
@@ -17,12 +19,13 @@ import org.springframework.http.client.JdkClientHttpRequestFactory
 import org.springframework.stereotype.Component
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
+import org.springframework.web.client.RestClientResponseException
 
 /**
  * HTTP-реализация [OperatorGateway] поверх API мока оператора (docs/architecture.md, §9):
- * `POST /operator/payments` и `POST /operator/payments/{ref}/confirm`.
+ * регистрация, подтверждение, список изменённых операций с курсором и поиск по ссылке.
  * У каждого вызова свои таймауты; сетевые ошибки и 5xx от оператора — `Unavailable`,
- * чтобы вызывающий код мог вернуть 503 и безопасно повторить запрос.
+ * чтобы вызывающий код мог вернуть 503 или прервать цикл сверки без порчи состояния.
  */
 @Component
 internal class HttpOperatorGateway(private val properties: OperatorProperties) : OperatorGateway {
@@ -30,6 +33,8 @@ internal class HttpOperatorGateway(private val properties: OperatorProperties) :
     private val log = LoggerFactory.getLogger(HttpOperatorGateway::class.java)
 
     private val restClient: RestClient = buildRestClient(properties)
+
+    private val parser = OperatorJsonParser()
 
     @Suppress("ReturnCount") // отдельные ветки сетевой ошибки и неверного ответа оператора
     override fun register(reference: String, amountMinor: Long, method: String): RegisterOutcome {
@@ -84,6 +89,72 @@ internal class HttpOperatorGateway(private val properties: OperatorProperties) :
         return interpretConfirm(response, reference)
     }
 
+    @Suppress("ReturnCount") // отдельные ветки недоступности и нечитаемого ответа
+    override fun listOperations(updatedSince: Instant, cursor: String?, limit: Int): OperationsPageOutcome {
+        val response = try {
+            restClient
+                .get()
+                .uri { builder ->
+                    builder.path("/operator/operations")
+                        .queryParam("updated_since", updatedSince.toString())
+                        .queryParam("limit", limit)
+                        .apply { if (!cursor.isNullOrBlank()) queryParam("cursor", cursor) }
+                        .build()
+                }
+                .retrieve()
+                .toEntity(String::class.java)
+        } catch (exception: RestClientException) {
+            logUnavailable("list_operations", reference = null, exception)
+            return OperationsPageOutcome.Unavailable
+        } catch (exception: HttpMessageConversionException) {
+            logUnavailable("list_operations", reference = null, exception)
+            return OperationsPageOutcome.Unavailable
+        }
+        if (!response.statusCode.is2xxSuccessful) {
+            log.atWarn()
+                .addKeyValue("operator_call", "list_operations")
+                .addKeyValue("http_status", response.statusCode.value())
+                .log("Оператор не отдал список операций")
+            return OperationsPageOutcome.Unavailable
+        }
+        return parser.parseOperationsPage(response.body.orEmpty())
+    }
+
+    @Suppress("ReturnCount") // 404 — ожидаемый исход, остальные ошибки — недоступность
+    override fun findByReference(reference: String): OperationLookupOutcome {
+        val response = try {
+            restClient
+                .get()
+                .uri("/operator/operations/by-reference/{reference}", reference)
+                .retrieve()
+                .toEntity(String::class.java)
+        } catch (exception: RestClientResponseException) {
+            if (exception.statusCode.value() == STATUS_NOT_FOUND) {
+                return OperationLookupOutcome.NotFound
+            }
+            logUnavailable("find_by_reference", reference, exception)
+            return OperationLookupOutcome.Unavailable
+        } catch (exception: RestClientException) {
+            logUnavailable("find_by_reference", reference, exception)
+            return OperationLookupOutcome.Unavailable
+        } catch (exception: HttpMessageConversionException) {
+            logUnavailable("find_by_reference", reference, exception)
+            return OperationLookupOutcome.Unavailable
+        }
+        return when {
+            response.statusCode.is2xxSuccessful -> parser.parseOperation(response.body.orEmpty(), reference)
+            response.statusCode.value() == STATUS_NOT_FOUND -> OperationLookupOutcome.NotFound
+            else -> {
+                log.atWarn()
+                    .addKeyValue("topup_id", reference)
+                    .addKeyValue("operator_call", "find_by_reference")
+                    .addKeyValue("http_status", response.statusCode.value())
+                    .log("Оператор не отдал операцию по ссылке")
+                OperationLookupOutcome.Unavailable
+            }
+        }
+    }
+
     private fun interpretConfirm(
         response: ResponseEntity<Map<String, Any?>>,
         reference: String,
@@ -109,9 +180,12 @@ internal class HttpOperatorGateway(private val properties: OperatorProperties) :
         null
     }
 
-    private fun logUnavailable(operation: String, reference: String, exception: Throwable) {
-        log.atWarn()
-            .addKeyValue("topup_id", reference)
+    private fun logUnavailable(operation: String, reference: String?, exception: Throwable) {
+        val event = log.atWarn()
+        if (reference != null) {
+            event.addKeyValue("topup_id", reference)
+        }
+        event
             .addKeyValue("operator_call", operation)
             .addKeyValue("reason", exception.javaClass.simpleName)
             .log("Оператор недоступен")

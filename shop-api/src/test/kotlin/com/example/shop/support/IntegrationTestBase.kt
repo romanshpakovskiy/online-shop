@@ -44,6 +44,11 @@ abstract class IntegrationTestBase {
             registry.add("operator.read-timeout") { "1s" }
             registry.add("webhook.worker.poll-interval") { "25ms" }
             registry.add("webhook.worker.retry-delays") { "50ms,50ms,50ms,50ms,50ms" }
+            // Плановый цикл сверки в тестах запускается явно; расписание не должно
+            // вмешиваться в сценарии T-05 и T-07. Маленькая страница списка операций
+            // заставляет тесты сверки проходить курсор.
+            registry.add("reconciliation.interval") { "1h" }
+            registry.add("reconciliation.operator-page-size") { "2" }
         }
     }
 
