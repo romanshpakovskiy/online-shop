@@ -1,5 +1,6 @@
 package com.example.shop.support
 
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -13,6 +14,8 @@ import org.springframework.test.web.servlet.MockMvc
  * База интеграционных тестов shop-api: Spring-контекст на настоящей PostgreSQL из
  * [ShopPostgres.container], миграции Flyway применяются при старте контекста.
  * HTTP-слой — MockMvc: контроллеры и обработчик ошибок без сокета.
+ * Оператор — локальный HTTP-stub [OperatorStubServer.shared]; воркер вебхуков
+ * работает с укороченными интервалами, чтобы тесты не ждали секунды.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,7 +30,7 @@ abstract class IntegrationTestBase {
     protected lateinit var jdbc: JdbcClient
 
     companion object {
-        /** Адрес контейнера подставляется в настройки Spring до старта контекста. */
+        /** Адрес контейнера и stub-оператора подставляются в настройки Spring до старта контекста. */
         @JvmStatic
         @DynamicPropertySource
         fun datasourceProperties(registry: DynamicPropertyRegistry) {
@@ -35,10 +38,16 @@ abstract class IntegrationTestBase {
             registry.add("spring.datasource.url") { postgres.jdbcUrl }
             registry.add("spring.datasource.username") { postgres.username }
             registry.add("spring.datasource.password") { postgres.password }
+            registry.add("operator.base-url") { OperatorStubServer.shared.baseUrl }
+            registry.add("operator.webhook.secret") { OperatorStubServer.TEST_WEBHOOK_SECRET }
+            registry.add("operator.connect-timeout") { "500ms" }
+            registry.add("operator.read-timeout") { "1s" }
+            registry.add("webhook.worker.poll-interval") { "25ms" }
+            registry.add("webhook.worker.retry-delays") { "50ms,50ms,50ms,50ms,50ms" }
         }
     }
 
-    /** Чистая база перед каждым тестом: операции стёрты, идентификаторы с нуля. */
+    /** Чистая база и чистый stub-оператор перед каждым тестом: идентификаторы с нуля. */
     @BeforeEach
     fun resetDatabase() {
         jdbc.sql(
@@ -51,6 +60,7 @@ abstract class IntegrationTestBase {
         jdbc.sql(
             "UPDATE reconciliation_state SET watermark_updated_at = '1970-01-01 00:00:00+00', watermark_seq = 0",
         ).update()
+        OperatorStubServer.shared.reset()
     }
 
     /** Покупатель со счётом; демо-данные в эти тесты не участвуют (их сеет миграция профиля demo). */
@@ -90,4 +100,31 @@ abstract class IntegrationTestBase {
         .param("status", status)
         .query { rs, _ -> rs.getLong("id") }
         .single()
+
+    /**
+     * Инвариант баланса (NFR-03): у каждого покупателя остаток счёта равен сумме
+     * проводок леджера. Проверяется в конце каждого сценария.
+     */
+    protected fun assertBalanceInvariant() {
+        val mismatches = jdbc.sql(
+            """
+            SELECT COALESCE(a.customer_id, l.customer_id) AS customer_id,
+                   COALESCE(a.balance_minor, 0) AS balance_minor,
+                   COALESCE(l.ledger_total, 0) AS ledger_total
+              FROM accounts a
+              FULL OUTER JOIN (
+                  SELECT customer_id, SUM(amount_minor) AS ledger_total
+                    FROM ledger_entries
+                   GROUP BY customer_id
+              ) l ON l.customer_id = a.customer_id
+             WHERE COALESCE(a.balance_minor, 0) <> COALESCE(l.ledger_total, 0)
+            """.trimIndent(),
+        )
+            .query { rs, _ ->
+                "${rs.getString("customer_id")}: баланс ${rs.getLong("balance_minor")} " +
+                    "против леджера ${rs.getLong("ledger_total")}"
+            }
+            .list()
+        assertThat(mismatches).describedAs("инвариант баланса: остаток счёта равен сумме леджера").isEmpty()
+    }
 }
