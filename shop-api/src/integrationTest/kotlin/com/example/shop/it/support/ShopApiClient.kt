@@ -94,6 +94,8 @@ internal class ShopApiClient(baseUrl: String) {
         return http.post("/api/operator/webhooks", body = body, headers = headers)
     }
 
+    fun prometheus(): HttpResult = http.get("/actuator/prometheus")
+
     private fun queryString(query: Map<String, String>): String {
         if (query.isEmpty()) {
             return ""
