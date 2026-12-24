@@ -220,6 +220,20 @@
   командой или именем теста.
 - **Оценка:** 1,0 ч.
 
+## CI (добавлено после утверждения плана, 24.12.2026)
+
+- **Результат:** каждый PR в `main` и каждый push в `main` проверяются `make check` в GitHub Actions;
+  job `check` — обязательная проверка ветки.
+- **Файлы:** `.github/workflows/check.yml`, `docs/CI.md`, `docs/adr/0007-ci-github-actions.md`,
+  `docs/DECISIONS.md`, `README.md`.
+- **Шаги:** workflow на `ubuntu-latest` с JDK 21 (temurin), Node 22, pnpm 12.18.0 и кешами Gradle/pnpm;
+  один job `check` запускает `make check`; `concurrency` с отменой устаревших PR-запусков;
+  `timeout-minutes: 30`; права `contents: read`; branch protection настраивается вручную по
+  `docs/CI.md`.
+- **Критерии:** NFR-04.
+- **Ворота:** `make check` зелёный; YAML проверен; инструкция защиты ветки приложена.
+- **Оценка:** 0,5 ч.
+
 ## Порядок и параллельность
 
 | Дорожка | Исполнитель | Задачи по порядку | Часы |

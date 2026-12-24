@@ -1,0 +1,53 @@
+name: check
+
+# Единая проверка проекта (AGENTS.md, ADR-0007): PR в main и контроль самого main.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Минимальные права: workflow только читает репозиторий, секреты не нужны.
+permissions:
+  contents: read
+
+# Новый запуск по тому же PR отменяет предыдущий; push в main — отдельная группа.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      # Те же команды, что и локально: Gradle-тесты и detekt, integrationTest
+      # (Testcontainers использует Docker, доступный на ubuntu-latest), затем web/.
+      - name: Run make check
+        run: make check

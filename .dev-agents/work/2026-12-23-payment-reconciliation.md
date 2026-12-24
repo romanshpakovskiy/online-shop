@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-08 «Заказы, оплата, история» (запрос №9), T-07 «Сверка» (запрос №10)
+Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11)
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -34,8 +34,8 @@
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
 (запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
 принят), T-09 «Экраны интерфейса» (запрос №6 принят), T-06 «Режимы сбоев мока» (запрос №7 принят),
-T-05 «Пополнения и вебхуки» (запрос №8 принят). Готово к слиянию: T-08 «Заказы, оплата, история»
-(запрос №9), T-07 «Сверка» (запрос №10). В работе: нет — этап B завершён; дальше этап C.
+T-05 «Пополнения и вебхуки» (запрос №8 принят), T-08 «Заказы, оплата, история» (запрос №9 принят).
+Готово к слиянию: T-07 «Сверка» (запрос №10), CI и pre-merge проверки (запрос №11). В работе: T-10.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -58,10 +58,13 @@ T-05 «Пополнения и вебхуки» (запрос №8 принят)
     demo-профиль и гонку оплаты одного заказа) — в разделе «T-08 … Ворота — ведущий»;
     T-07 — `./gradlew :shop-api:check --rerun-tasks` на стеке T-08+T-07 (59 тестов PASSED, вкл.
     AC-06/07/08 и NFR-02 сверки) — в разделе «T-07 … Ворота — ведущий»;
-    `make check` целиком с интеграционными сценариями появится к задаче T-10.
+    CI — `make check` после добавления workflow (Gradle 67s, web 32 теста), YAML разобран и проверен
+    вручную — в разделе «CI … Ворота — ведущий»;
+    `make check` целиком с интеграционными сценариями станет обязательной проверкой после T-10.
 
 Открыто:
-- T-08 (запрос №9) и T-07 (запрос №10, ветка `feat/t07-reconciliation` поверх T-08) готовы к слиянию;
+- T-07 (запрос №10) и CI (запрос №11) готовы к слиянию; изменения CI подтянуты в ветку T-07 для
+  обкатки workflow;
 - T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
@@ -1927,3 +1930,45 @@ $120,00`, переход на шаг 2, оплата и переход на би
   <https://github.com/romanshpakovskiy/online-shop/pull/10>.
 - `docs/TRACEABILITY.md`: добавлен AC-06, обновлены AC-07, AC-08 и NFR-02 (сверка).
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t07.json`.
+## CI и pre-merge проверки — ведущий (2026-12-24 15:43–15:50)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+По запросу пользователя добавлена проверка PR в `main` через GitHub Actions, без изменения
+бизнес-кода и тестов:
+
+- `.github/workflows/check.yml` — workflow `check`: триггеры `pull_request` в `main` и `push` в
+  `main`; `permissions: contents: read`; `concurrency` с `cancel-in-progress` (группа по номеру PR
+  или ref); один job `check` на `ubuntu-latest` с `timeout-minutes: 30`; шаги: checkout,
+  `pnpm/action-setup@v4` (12.18.0), `actions/setup-node@v4` (Node 22, кеш pnpm store по
+  `web/pnpm-lock.yaml`), `actions/setup-java@v4` (temurin 21, кеш Gradle), `chmod +x gradlew` и
+  `make check`. Testcontainers использует Docker, уже доступный на `ubuntu-latest`; секретов и
+  дополнительных переменных нет.
+- `docs/adr/0007-ci-github-actions.md` и строка в `docs/DECISIONS.md`: решение о CI, альтернативы
+  и последствия; пункт «сборка и тесты в CI — вручную» убран из «Осталось за рамками».
+- `docs/CI.md` — что запускается, локальный эквивалент, включение branch protection через UI и
+  `gh api` (required status check `check`, `strict`, запрет force-push/удаления, опциональный
+  ревьюер), проверка `gh pr checks`, предложение по merge queue с триггером `merge_group`.
+- `README.md` — короткий раздел «Проверка и CI»; `AGENTS.md` — строка о той же `make check` в CI;
+  `docs/PLAN.md` — раздел «CI (добавлено после утверждения плана)».
+
+### Проверка
+
+- `actionlint` в окружении нет; YAML разобран `ruby -e 'require "yaml"; YAML.load_file(...)'`
+  (ключи `name`, `on`, `permissions`, `concurrency`, `jobs`; job `check`; 6 шагов), команды и
+  выражения сверены с `Makefile` вручную.
+- `make check` на ветке `ci/github-actions`: `BUILD SUCCESSFUL in 1m 7s`, web —
+  `Test Files 9 passed (9), Tests 32 passed (32)`, exit 0.
+- Что проверится в GitHub Actions: на каждом PR в `main` и push в `main` — тот же `make check`
+  (Gradle `check` + `integrationTest`, включая Testcontainers/PostgreSQL 18 и будущие IT T-10,
+  затем `pnpm install --frozen-lockfile`, `tsc -b`, `eslint`, `vitest`); кеши Gradle/pnpm ускоряют
+  повторные запуски; отмена устаревших PR-запусков; при включённой защите `main` красный `check`
+  блокирует merge.
+- Ветка `ci/github-actions`, запрос №11: <https://github.com/romanshpakovskiy/online-shop/pull/11>.
+- Для обкатки CI те же изменения подтянуты в PR T-07 (запрос №10) и ветку T-10; PR T-08 (№9) уже
+  влит в `main` до настройки CI, поэтому обкатать workflow на нём ретроактивно нельзя — push в
+  `main` после слияния CI проверит текущий `main`, а PR №10 и последующие получат workflow в своих
+  ветках.
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-ci-github-actions.json`.
