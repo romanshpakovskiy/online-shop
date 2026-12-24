@@ -1,9 +1,13 @@
-// Каркас приложения и маршруты (T-04). Экраны-заглушки заменяются в T-09.
+// Каркас приложения и маршруты (T-04, T-09).
 
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router';
 import { Header } from '../layout/Header';
 import { SvgSymbols } from '../layout/icons';
+import { HistoryPage } from '../pages/history/HistoryPage';
+import { OrderPayPage } from '../pages/orders/OrderPayPage';
+import { OrdersPage } from '../pages/orders/OrdersPage';
 import { Placeholder } from '../pages/Placeholder';
+import { TopupPage } from '../pages/topup/TopupPage';
 import { CustomerProvider } from '../state/customer';
 
 function AppLayout() {
@@ -26,38 +30,11 @@ export function AppRoot() {
               path="/"
               element={<Placeholder title="Каталог" note="Каталог не входит в задание." />}
             />
-            <Route
-              path="/balance/top-up"
-              element={
-                <Placeholder
-                  title="Пополнение: шаг 1 — Сумма и способ"
-                  note="Экран появится в задаче T-09."
-                />
-              }
-            />
-            <Route
-              path="/balance/top-up/:id"
-              element={
-                <Placeholder
-                  title="Пополнение: шаг 3 — Статус платежа"
-                  note="Экран появится в задаче T-09."
-                />
-              }
-            />
-            <Route
-              path="/balance/history"
-              element={
-                <Placeholder title="История операций" note="Экран появится в задаче T-09." />
-              }
-            />
-            <Route
-              path="/orders"
-              element={<Placeholder title="Заказы" note="Экран появится в задаче T-09." />}
-            />
-            <Route
-              path="/orders/:id/pay"
-              element={<Placeholder title="Оплата заказа" note="Экран появится в задаче T-09." />}
-            />
+            <Route path="/balance/top-up" element={<TopupPage />} />
+            <Route path="/balance/top-up/:id" element={<TopupPage />} />
+            <Route path="/balance/history" element={<HistoryPage />} />
+            <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/orders/:id/pay" element={<OrderPayPage />} />
             <Route
               path="*"
               element={

@@ -5,9 +5,36 @@
 // — единая обработка ошибок в виде ApiError со стабильным кодом;
 // — If-None-Match / ETag для опроса статуса (docs/architecture.md, §11).
 
-import type { Account, Customer } from './types';
+import type {
+  Account,
+  Customer,
+  HistoryPage,
+  HistoryType,
+  Order,
+  PaymentMethod,
+  Topup,
+} from './types';
 
 const BASE_PATH = '/api';
+
+export type HistoryQuery = {
+  type?: HistoryType;
+  from?: string;
+  to?: string;
+  limit?: number;
+  cursor?: string | null;
+};
+
+function toQueryString(query: Record<string, string | number | null | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== '') {
+      params.set(key, String(value));
+    }
+  }
+  const text = params.toString();
+  return text ? `?${text}` : '';
+}
 
 export class ApiError extends Error {
   /** HTTP-статус; 0 — сеть недоступна. */
@@ -121,6 +148,74 @@ export class ApiClient {
   async getAccount(): Promise<Account> {
     const result = await this.request<Account>('/account');
     return result.data as Account;
+  }
+
+  /** Пополнение по идентификатору; при ifNoneMatch сервер может ответить 304 без тела. */
+  async getTopup(id: string, ifNoneMatch: string | null = null): Promise<ApiResult<Topup>> {
+    return this.request<Topup>(`/topups/${encodeURIComponent(id)}`, { ifNoneMatch });
+  }
+
+  /** Создание пополнения; повтор с тем же ключом возвращает существующее пополнение. */
+  async createTopup(
+    input: { amount_minor: number; method: PaymentMethod },
+    idempotencyKey: string,
+  ): Promise<Topup> {
+    const result = await this.request<Topup>('/topups', {
+      method: 'POST',
+      body: input,
+      idempotencyKey,
+    });
+    return result.data as Topup;
+  }
+
+  /** Шаг «Оплата»: подтверждение кошелька у оператора, возвращает пополнение с paid_at. */
+  async confirmTopup(id: string): Promise<Topup> {
+    const result = await this.request<Topup>(`/topups/${encodeURIComponent(id)}/confirm`, {
+      method: 'POST',
+    });
+    return result.data as Topup;
+  }
+
+  /** «Проверить сейчас»: ручная сверка одного пополнения (не чаще раза в 2 секунды). */
+  async refreshTopup(id: string): Promise<Topup> {
+    const result = await this.request<Topup>(`/topups/${encodeURIComponent(id)}/refresh`, {
+      method: 'POST',
+    });
+    return result.data as Topup;
+  }
+
+  /** История операций с фильтрами и курсором следующей страницы. */
+  async getHistory(query: HistoryQuery = {}): Promise<HistoryPage> {
+    const search = toQueryString({
+      type: query.type,
+      from: query.from,
+      to: query.to,
+      limit: query.limit,
+      cursor: query.cursor,
+    });
+    const result = await this.request<HistoryPage>(`/history${search}`);
+    return result.data as HistoryPage;
+  }
+
+  /** Заказы текущего покупателя. */
+  async getOrders(): Promise<Order[]> {
+    const result = await this.request<Order[]>('/orders');
+    return result.data as Order[];
+  }
+
+  /** Заказ по идентификатору. */
+  async getOrder(id: string): Promise<Order> {
+    const result = await this.request<Order>(`/orders/${encodeURIComponent(id)}`);
+    return result.data as Order;
+  }
+
+  /** Оплата заказа с внутреннего баланса; повтор с тем же ключом не списывает второй раз. */
+  async payOrder(id: string, idempotencyKey: string): Promise<Order> {
+    const result = await this.request<Order>(`/orders/${encodeURIComponent(id)}/payment`, {
+      method: 'POST',
+      idempotencyKey,
+    });
+    return result.data as Order;
   }
 }
 
