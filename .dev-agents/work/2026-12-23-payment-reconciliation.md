@@ -1,7 +1,7 @@
 # Сверка платежей в реальном времени — архитектура, план и реализация
 
 Статус: план утверждён 24.12.2026, документы в `main` (запрос №1); идёт реализация, этап A · Дата: 2026-12-23
-Готово к слиянию: T-03 «Ядро мока оператора» (запрос №5), T-09 «Экраны интерфейса» (запрос №6)
+Готово к слиянию: T-06 «Режимы сбоев мока» (запрос №7) · в работе: T-05 «Пополнения и вебхуки»
 Среда: dev-agents 0.6.0 · ZCode 4.2.1 · модель сессии: GLM-5.4 (account:zai-individual-coding-plan) · роли на отдельной модели: unknown
 Критерии: AC-01…AC-13, NFR-01…NFR-06 (`docs/SPEC.md`) · Решения: ADR-0001…ADR-0006 (`docs/DECISIONS.md`)
 
@@ -32,9 +32,9 @@
 
 Реализация идёт по этапам плана; по каждой готовой задаче — коммит и запрос на слияние (правило
 пользователя, 24.12 08:38). Сделано: T-04 «Каркас интерфейса» (запрос №2 принят), T-01 «Сборка и запуск»
-(запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят). Готово к слиянию: T-03 «Ядро мока
-оператора» (запрос №5), T-09 «Экраны интерфейса» (запрос №6). В работе: нет — этап A завершён;
-дальше этап B по указанию пользователя.
+(запрос №3 принят), T-02 «Скелет shop-api» (запрос №4 принят), T-03 «Ядро мока оператора» (запрос №5
+принят), T-09 «Экраны интерфейса» (запрос №6 принят). Готово к слиянию: T-06 «Режимы сбоев мока»
+(запрос №7). В работе: T-05 «Пополнения и вебхуки». Дальше — T-07, T-08.
 
 Чем проверено:
     документы — чтение; версии сверены с первоисточниками (kotlinlang.org, docs.spring.io);
@@ -49,19 +49,22 @@
     интерфейс зелёные) — в разделе «T-03 … Ворота — ведущий»;
     T-09 — `pnpm -C web check`, `lint`, `test` (9 файлов, 32 теста PASSED), `build` и `make check`;
     ручной прогон экранов в браузере на временном моке API — в разделе «T-09 … Ворота — ведущий»;
+    T-06 — `./gradlew :operator-mock:check --rerun-tasks` (20 тестов PASSED, вкл. 5 режимов NFR-06) —
+    в разделе «T-06 … Ворота — ведущий»;
     `make check` целиком с интеграционными сценариями появится к задаче T-10.
 
 Открыто:
-- T-03 (запрос №5, ветка `feat/t03-operator-mock-core`) и T-09 (запрос №6, ветка `feat/t09-screens`)
-  готовы к слиянию;
+- T-06 готов к слиянию (запрос №7, ветка `feat/t06-fault-modes`); T-05 в работе;
+- T-03 и T-09 влиты в `main` запросами №5 и №6;
 - `web/nginx.conf` и Docker-образ интерфейса проверены только на каркасе: прогон экранов против
   настоящего `shop-api` — после T-08 (эндпоинтов T-05/T-07/T-08 ещё нет);
 - экраны T-09 проверены в браузере на временном моке API (десктопное окно 800×600 CSS px), мобильная
   вёрстка — по CSS-правилам и тестам; живой прогон на телефоне — после T-08;
 - диск Docker на машине пользователя почти полон (после сборки стенда — 97%): сборки и Testcontainers
   могут упасть с «No space left on device»;
-- сессии выгружены: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json` и
-  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json` (санитизированы).
+- сессии выгружены: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t03.json`,
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json` и
+  `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json` (санитизированы).
 
 ## Ход работы
 
@@ -96,6 +99,8 @@
 | 24.12 14:40 | T-09 — продолжение | экраны реализованы после остановки по лимитам; ревью и исправления |
 | 24.12 14:50 | T-09 — ворота ведущего | `check`, `lint`, 32 теста, `build`, `make check` и браузерный прогон зелёные |
 | 24.12 14:52 | Запрос №6 под T-09 | `feat/t09-screens` (поверх T-03), <https://github.com/romanshpakovskiy/online-shop/pull/6> |
+| 24.12 15:10 | T-06 реализована и проверена | 20 тестов PASSED, ревью `approve with comments`, замечания исправлены |
+| 24.12 15:14 | Запрос №7 под T-06 | `feat/t06-fault-modes`, <https://github.com/romanshpakovskiy/online-shop/pull/7> |
 
 ## Мокапы — ведущий
 
@@ -1646,3 +1651,64 @@ $120,00`, переход на шаг 2, оплата и переход на би
 - Ветка `feat/t09-screens` (поверх T-03, чтобы не конфликтовать журналом до принятия запроса №5),
   запрос №6: <https://github.com/romanshpakovskiy/online-shop/pull/6>.
 - Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t09.json`.
+
+## T-06 «Режимы сбоев мока» — ведущий (2026-12-24 14:55–15:14)
+
+Среда этого прогона: dev-agents 0.6.0 · OpenCode 2.2.5 · модель сессии: DeepSeek V4.1 Flash 1214 Fast.
+
+### Что сделано
+
+В `operator-mock/` добавлены режимы сбоев через HTTP admin API (ADR-0005, architecture §9):
+
+- `dispatch/FaultState.kt` — потокобезопасное состояние в памяти и частичные `PUT /admin/faults`;
+  поля `confirm_delay_ms`, `webhook_delay_ms`, `webhook_drop`, `webhook_duplicate`, `hold_delivery`.
+- `admin/` — `AdminFaultsController` (`GET/PUT /admin/faults`, `null` сбрасывает поле, ошибки
+  `400 INVALID_REQUEST`), `AdminPaymentsController/Service` (`POST /admin/payments/{ref}/fail`,
+  `/redeliver` с новым `event_id`), `AdminDeliveriesController/Service`
+  (`GET /admin/deliveries?status=&limit=&offset=`, `POST /admin/dispatch/flush`).
+- `dispatch/DeliveryQueue.kt` — `webhook_drop` кладёт строку `DROPPED` без повтора, `webhook_delay_ms`
+  задаёт случайную задержку через `next_attempt_at`; `WebhookDispatcher` учитывает `hold_delivery`,
+  повторяет отправку при `webhook_duplicate` и будится после FLUSH; `PaymentService` применяет
+  `confirm_delay_ms` при подтверждении.
+- `V2__delivery_dropped_status.sql` — статус `DROPPED` в CHECK доставок, миграция только вперёд.
+- Тесты `FaultModesTest` — `NFR-06 — каждый режим меняет поведение доставки — <режим>` (5 тестов),
+  `AdminEndpointsTest` — частичность/валидация, отказ, очередь и FLUSH; все сценарии заканчиваются
+  проверкой инварианта доставок.
+
+### Ревью — code-reviewer и исправления
+
+Вердикт: **approve with comments**. Исправлено до ворот:
+
+- **Дубль при `webhook_duplicate`**: неудачная вторая отправка больше не превращает успешную первую
+  доставку в повтор/`EXHAUSTED` — ошибка дубля только логируется.
+- **FLUSH**: очередь сначала делает созревшей при действующем `hold`, затем снимает удержание и
+  возвращает фактическое состояние `hold_delivery`.
+- **Комментарий миграции V2** про `event_id` приведён в соответствие с `redeliver`.
+- **Инвариант доставок в тестах** больше не запрещает намеренный `redeliver` события того же типа,
+  но проверяет, что `DROPPED`-строка не имеет попыток.
+- Передано дальше: метрики очереди/сверки и `last_error` — T-07/T-11; лог постановки в очередь
+  внутри транзакции — наблюдаемость на будущее.
+
+### Ворота — ведущий
+
+    $ ./gradlew :operator-mock:check --rerun-tasks
+    AdminEndpointsTest > режимы сбоев читаются, меняются частично и отклоняют неверный ввод() PASSED
+    AdminEndpointsTest > отказ администратором завершает платёж и доставляет payment_failed() PASSED
+    AdminEndpointsTest > очередь доставок фильтруется по статусу и отдаётся страницами() PASSED
+    DispatcherRetryTest > при отказе магазина диспетчер повторяет с паузой и доводит до EXHAUSTED() PASSED
+    FaultModesTest > NFR-06 — каждый режим меняет поведение доставки — webhook_drop() PASSED
+    FaultModesTest > NFR-06 — каждый режим меняет поведение доставки — webhook_duplicate() PASSED
+    FaultModesTest > NFR-06 — каждый режим меняет поведение доставки — webhook_delay_ms() PASSED
+    FaultModesTest > NFR-06 — каждый режим меняет поведение доставки — confirm_delay_ms() PASSED
+    FaultModesTest > NFR-06 — каждый режим меняет поведение доставки — hold_delivery() PASSED
+    IdempotentOperationsTest > ... (5) PASSED
+    LifecycleRestartTest > жизненный цикл переживает перезапуск контекста() PASSED
+    OperationsApiTest > ... (2) PASSED
+    OperatorMockApplicationTest > application is annotated as a Spring Boot application() PASSED
+    WebhookDeliveryTest > ... (2) PASSED
+    BUILD SUCCESSFUL in 1m
+    exit 0
+
+- Ветка `feat/t06-fault-modes`, запрос №7: <https://github.com/romanshpakovskiy/online-shop/pull/7>.
+- `docs/TRACEABILITY.md`: добавлен NFR-06 → `FaultModesTest`.
+- Сессия выгружена: `.dev-agents/sessions/2026-12-24-payment-reconciliation-t06.json`.

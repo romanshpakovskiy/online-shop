@@ -84,6 +84,19 @@ class PaymentRepository(private val jdbc: JdbcClient) {
         .param("reference", reference)
         .update() > 0
 
+    /** Административный отказ (T-06): активный платёж PENDING или AUTHORIZED → FAILED. */
+    fun failIfActive(reference: String, failedAt: Instant): Boolean = jdbc
+        .sql(
+            """
+            UPDATE payments
+               SET status = 'FAILED', completed_at = :failed_at, updated_at = :failed_at
+             WHERE merchant_reference = :reference AND status IN ('PENDING', 'AUTHORIZED')
+            """.trimIndent(),
+        )
+        .param("failed_at", JdbcTime.toDb(failedAt))
+        .param("reference", reference)
+        .update() > 0
+
     /**
      * Доведение до конечного состояния — только условным UPDATE: переживает
      * перезапуск и не допускает второй переход (AGENTS.md «Транзакции»).

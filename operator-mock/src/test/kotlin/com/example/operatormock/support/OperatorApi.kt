@@ -66,6 +66,64 @@ class OperatorApi(private val client: RestClient) {
         .onStatus(ANY_STATUS) { _, _ -> }
         .toEntity(TYPE_REF)
 
+    fun getFaults(): ResponseEntity<Map<String, Any?>> = client.get()
+        .uri("/admin/faults")
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
+    fun putFaults(body: Map<String, Any?>): ResponseEntity<Map<String, Any?>> = client.put()
+        .uri("/admin/faults")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(body)
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
+    fun putFaultsRaw(body: Any): ResponseEntity<Map<String, Any?>> = client.put()
+        .uri("/admin/faults")
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(body)
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
+    fun failPayment(reference: String): ResponseEntity<Map<String, Any?>> = client.post()
+        .uri("/admin/payments/{reference}/fail", reference)
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
+    fun redeliver(reference: String): ResponseEntity<Map<String, Any?>> = client.post()
+        .uri("/admin/payments/{reference}/redeliver", reference)
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
+    fun deliveries(
+        status: String? = null,
+        limit: Int? = null,
+        offset: Int? = null,
+    ): ResponseEntity<Map<String, Any?>> {
+        val query = buildList {
+            status?.let { add("status=$it") }
+            limit?.let { add("limit=$it") }
+            offset?.let { add("offset=$it") }
+        }.joinToString("&")
+        val path = if (query.isEmpty()) "/admin/deliveries" else "/admin/deliveries?$query"
+        return client.get()
+            .uri(path)
+            .retrieve()
+            .onStatus(ANY_STATUS) { _, _ -> }
+            .toEntity(TYPE_REF)
+    }
+
+    fun flush(): ResponseEntity<Map<String, Any?>> = client.post()
+        .uri("/admin/dispatch/flush")
+        .retrieve()
+        .onStatus(ANY_STATUS) { _, _ -> }
+        .toEntity(TYPE_REF)
+
     fun prometheus(): String = client.get()
         .uri("/actuator/prometheus")
         .retrieve()
@@ -87,6 +145,8 @@ fun Map<String, Any?>.text(key: String): String = getValue(key) as String
 fun Map<String, Any?>.optionalText(key: String): String? = getValue(key) as String?
 
 fun Map<String, Any?>.number(key: String): Long = (getValue(key) as Number).toLong()
+
+fun Map<String, Any?>.flag(key: String): Boolean = getValue(key) as Boolean
 
 fun Map<String, Any?>.moment(key: String): Instant = Instant.parse(getValue(key) as String)
 

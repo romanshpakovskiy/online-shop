@@ -22,6 +22,7 @@ import org.springframework.stereotype.Component
  * 1 → 2 → 4 … до 10 с; после `max-attempts` попыток — EXHAUSTED и метрика.
  * Задания живут в базе, поэтому переживают перезапуск.
  */
+@Suppress("LongParameterList") // явные зависимости Spring-компонента
 @Component
 class WebhookDispatcher(
     private val properties: DispatcherProperties,
@@ -30,6 +31,7 @@ class WebhookDispatcher(
     private val signer: WebhookSigner,
     private val sender: WebhookSender,
     private val meterRegistry: MeterRegistry,
+    private val faultState: FaultState,
 ) : SmartLifecycle {
 
     private val log = LoggerFactory.getLogger(WebhookDispatcher::class.java)
@@ -86,6 +88,10 @@ class WebhookDispatcher(
     }
 
     private fun pollOnce() {
+        if (faultState.snapshot().holdDelivery) {
+            // Режим hold_delivery: копим доставки до POST /admin/dispatch/flush.
+            return
+        }
         val batch = repository.claimBatch(properties.batchSize, properties.claimLease)
         for (job in batch) {
             try {
@@ -97,6 +103,18 @@ class WebhookDispatcher(
                 }
                 break
             }
+        }
+    }
+
+    /** Немедленный опрос после FLUSH, не дожидаясь периода poll-interval. */
+    fun wakeUp() {
+        if (!running) {
+            return
+        }
+        try {
+            scheduler.execute { pollSafely() }
+        } catch (exception: RejectedExecutionException) {
+            log.atDebug().setCause(exception).log("Планировщик остановлен, FLUSH не запустил опрос")
         }
     }
 
@@ -117,13 +135,32 @@ class WebhookDispatcher(
     @Suppress("TooGenericExceptionCaught") // любая ошибка отправки — неудачная попытка, а не потеря задания
     private fun deliverOnce(job: DeliveryRow) {
         val attempt = job.attempts + 1
-        val failureReason = try {
+        val duplicate = faultState.snapshot().webhookDuplicate
+        fun sendOnce(): String? {
             val signature = signer.sign(job.payload, Instant.now())
             val status = sender.deliver(webhookProperties.url, signature, job.payload)
-            if (status.is2xxSuccessful) {
+            return if (status.is2xxSuccessful) null else "HTTP ${status.value()}"
+        }
+        val failureReason = try {
+            val first = sendOnce()
+            if (first == null && duplicate) {
+                // Режим webhook_duplicate: то же тело и тот же event_id уходят второй раз.
+                // Исход дубля не меняет успешность первой доставки и не запускает повтор.
+                val duplicateFailure = try {
+                    sendOnce()
+                } catch (exception: RuntimeException) {
+                    exception.message ?: exception.javaClass.simpleName
+                }
+                if (duplicateFailure != null) {
+                    log.atWarn()
+                        .addKeyValue("event_id", job.eventId)
+                        .addKeyValue("reference", job.reference)
+                        .addKeyValue("reason", duplicateFailure)
+                        .log("Повторная отправка дубля не удалась, первая доставка успешна")
+                }
                 null
             } else {
-                "HTTP ${status.value()}"
+                first
             }
         } catch (exception: RuntimeException) {
             exception.message ?: exception.javaClass.simpleName
@@ -134,6 +171,7 @@ class WebhookDispatcher(
                 .addKeyValue("event_id", job.eventId)
                 .addKeyValue("reference", job.reference)
                 .addKeyValue("attempt", attempt)
+                .addKeyValue("duplicate", duplicate)
                 .log("Вебхук доставлен")
         } else {
             handleFailure(job, attempt, failureReason)
