@@ -8,6 +8,9 @@ spring:
     password: ${DB_PASSWORD:app}
   flyway:
     locations: classpath:db/migration
+  jackson:
+    # Контракт API — snake_case (web/src/api/types.ts): available_minor, pending_minor и т.д.
+    property-naming-strategy: SNAKE_CASE
 
 management:
   endpoints:
