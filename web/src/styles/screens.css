@@ -242,8 +242,9 @@ a.btn { text-decoration: none; }
 .product-price { font-size: 20px; font-weight: 700; }
 
 /* Заказы и история: без наложения сумм и действий */
-.ev.order-card { grid-template-columns: 46px minmax(0, 1fr) 120px 220px; }
+.ev.order-card { grid-template-columns: 46px minmax(0, 1fr) 120px 200px; }
 .order-card > b.num { text-align: right; }
+.order-card.paid > b.num { grid-column: 3 / -1; }
 .order-card .order-action { justify-content: flex-end; text-align: right; }
 .pay-done .acts { flex-wrap: wrap; }
 .pay-done .acts .btn { flex: 1 1 100%; height: 46px; padding: 0 16px; font-size: 15px; }
@@ -252,6 +253,7 @@ a.btn { text-decoration: none; }
 @media (max-width: 720px) {
   .ev.order-card { grid-template-columns: 40px minmax(0, 1fr) auto; }
   .order-card > b.num { text-align: right; }
+  .order-card.paid > b.num { grid-column: auto; }
   .order-card .order-action { justify-content: flex-start; text-align: left; }
 }
 
