@@ -2098,3 +2098,7 @@ PR №10 (T-07) и №12 (T-10) в GitHub Actions показали красны�
       Test Files 10 passed (10), Tests 34 passed (34), сборка успешна
 
 Сессия выгружена: `.dev-agents/sessions/2026-12-24-demo-catalog.json`.
+
+Финальный `make check` выявил плавающий тест `TopupPage.test.tsx` (`$130,00` проверялся до
+загрузки счёта); ожидание переведено на `findByText`. Повторный `make check`: Gradle BUILD
+SUCCESSFUL, web — 10 файлов / 34 теста PASSED.
