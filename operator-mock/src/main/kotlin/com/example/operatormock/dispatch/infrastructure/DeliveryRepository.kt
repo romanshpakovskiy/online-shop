@@ -20,22 +20,64 @@ class DeliveryRepository(
     private val transactions: TransactionTemplate,
 ) {
 
-    /** Ставит доставку в очередь; выполняется в транзакции вызывающего (переход платежа). */
-    fun insert(eventId: UUID, operationId: UUID, reference: String, eventType: String, payload: String) {
+    /**
+     * Ставит доставку в очередь; выполняется в транзакции вызывающего (переход платежа).
+     * status = DROPPED — потеря по режиму webhook_drop: строка остаётся в базе,
+     * но диспетчер её не заберёт и повтора не будет.
+     */
+    fun insert(delivery: NewDelivery) {
         jdbc
             .sql(
                 """
-                INSERT INTO deliveries (event_id, operation_id, reference, event_type, payload)
-                VALUES (:event_id, :operation_id, :reference, :event_type, :payload)
+                INSERT INTO deliveries (
+                    event_id, operation_id, reference, event_type, payload, status,
+                    next_attempt_at, created_at, updated_at
+                )
+                VALUES (
+                    :event_id, :operation_id, :reference, :event_type, :payload, :status,
+                    :next_attempt_at, :created_at, :created_at
+                )
                 """.trimIndent(),
             )
-            .param("event_id", eventId)
-            .param("operation_id", operationId)
-            .param("reference", reference)
-            .param("event_type", eventType)
-            .param("payload", payload)
+            .param("event_id", delivery.eventId)
+            .param("operation_id", delivery.operationId)
+            .param("reference", delivery.reference)
+            .param("event_type", delivery.eventType)
+            .param("payload", delivery.payload)
+            .param("status", delivery.status.name)
+            .param("next_attempt_at", JdbcTime.toDb(delivery.nextAttemptAt))
+            .param("created_at", JdbcTime.toDb(delivery.createdAt))
             .update()
     }
+
+    /** Страница очереди доставок для административного просмотра; порядок — постановки. */
+    fun findPage(status: DeliveryStatus?, limit: Int, offset: Int): List<DeliveryRow> {
+        val sql = buildString {
+            appendLine("SELECT $COLUMNS FROM deliveries")
+            if (status != null) {
+                appendLine(" WHERE status = :status")
+            }
+            appendLine(" ORDER BY created_at, id")
+            appendLine(" LIMIT :limit OFFSET :offset")
+        }
+        val statement = jdbc.sql(sql.trimIndent())
+            .param("limit", limit)
+            .param("offset", offset)
+        val filtered = status?.let { statement.param("status", it.name) } ?: statement
+        return filtered.query { rs, _ -> mapRow(rs) }.list()
+    }
+
+    /** FLUSH: сделать все ожидающие доставки немедленно созревшими; возвращает их число. */
+    fun makeQueuedDue(now: Instant): Int = jdbc
+        .sql(
+            """
+            UPDATE deliveries
+               SET next_attempt_at = :now, updated_at = :now
+             WHERE status = 'QUEUED' AND next_attempt_at > :now
+            """.trimIndent(),
+        )
+        .param("now", JdbcTime.toDb(now))
+        .update()
 
     /**
      * Забирает партию дозревших QUEUED-доставок и отодвигает их next_attempt_at

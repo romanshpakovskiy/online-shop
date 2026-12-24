@@ -21,4 +21,16 @@ fun <T : Any> awaitUntil(
     }
 }
 
+/** Выждать заданный интервал (несколько циклов опроса), чтобы убедиться, что событие не происходит. */
+fun awaitFor(duration: Duration) {
+    val deadline = System.nanoTime() + duration.toNanos()
+    while (true) {
+        val remaining = deadline - System.nanoTime()
+        if (remaining <= 0) {
+            return
+        }
+        Thread.sleep(minOf(POLL_STEP_MILLIS, remaining / 1_000_000 + 1))
+    }
+}
+
 private const val POLL_STEP_MILLIS = 25L

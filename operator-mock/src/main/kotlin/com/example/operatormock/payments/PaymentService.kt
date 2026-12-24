@@ -1,9 +1,11 @@
 package com.example.operatormock.payments
 
+import com.example.operatormock.dispatch.FaultState
 import com.example.operatormock.payments.api.RegisterPaymentRequest
 import com.example.operatormock.payments.infrastructure.PaymentRepository
 import com.example.operatormock.payments.infrastructure.PaymentRow
 import com.example.operatormock.shared.ApiException
+import java.time.Duration
 import java.time.Instant
 import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
@@ -18,6 +20,7 @@ import org.springframework.stereotype.Service
 class PaymentService(
     private val repository: PaymentRepository,
     private val properties: PaymentProperties,
+    private val faultState: FaultState,
 ) {
 
     private val log = LoggerFactory.getLogger(PaymentService::class.java)
@@ -49,7 +52,10 @@ class PaymentService(
     fun confirm(reference: String): ConfirmOutcome {
         repeat(CONFIRM_ATTEMPTS) {
             val now = Instant.now()
-            if (repository.authorizeIfPending(reference, now, now.plus(properties.confirmDelay))) {
+            val confirmDelay = faultState.snapshot().confirmDelayMs
+                ?.let(Duration::ofMillis)
+                ?: properties.confirmDelay
+            if (repository.authorizeIfPending(reference, now, now.plus(confirmDelay))) {
                 val payment = readAfterTransition(reference)
                 log.atInfo()
                     .addKeyValue("reference", reference)

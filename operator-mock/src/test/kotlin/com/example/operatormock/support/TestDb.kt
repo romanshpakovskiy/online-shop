@@ -67,20 +67,19 @@ object TestDb {
     fun paymentCount(): Int = scalar("SELECT COUNT(*)::text FROM payments")?.toInt() ?: 0
 
     /**
-     * Инвариант сценария: у платежа не более одного события каждого типа,
-     * каждая доставка ссылается на существующий платёж, payload согласован
-     * с колонками строки доставки.
+     * Инвариант сценария: каждая доставка ссылается на существующий платёж,
+     * потерянная по webhook_drop строка не имеет попыток, payload согласован
+     * с колонками строки доставки. Явный redeliver (T-06) намеренно создаёт
+     * повтор события того же типа с новым event_id — это не дубль сканера.
      */
     fun assertDeliveryInvariants() {
-        val duplicated = query(
+        val droppedWithAttempts = scalar(
             """
-            SELECT p.merchant_reference, d.event_type
-              FROM deliveries d JOIN payments p ON p.id = d.operation_id
-             GROUP BY p.merchant_reference, d.event_type
-            HAVING COUNT(*) > 1
+            SELECT COUNT(*)::text FROM deliveries
+             WHERE status = 'DROPPED' AND attempts <> 0
             """.trimIndent(),
-        ) { "${it.getString(1)}:${it.getString(2)}" }
-        assertTrue(duplicated.isEmpty(), "У платежа больше одного события одного типа: $duplicated")
+        )?.toInt() ?: 0
+        assertEquals(0, droppedWithAttempts, "Потерянная доставка DROPPED не должна иметь попыток")
 
         val orphanCount = scalar(
             """
